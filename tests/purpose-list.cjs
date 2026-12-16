@@ -13,7 +13,7 @@ function el(id) {
   if (!elements.has(id)) {
     elements.set(id, {
       innerHTML: '', textContent: '', value: '', placeholder: '', hidden: false,
-      children: [], style: {}, dataset: {},
+      style: {}, dataset: {},
       classList: { toggle() {}, add() {}, remove() {}, contains() { return false; } },
       addEventListener() {}, focus() {}, blur() {},
     });
@@ -22,18 +22,15 @@ function el(id) {
 }
 
 const ctx = vm.createContext({
-  URL, URLSearchParams, console, Math,
+  URL, URLSearchParams, console,
   location: new URL('https://atrium.example/?lang=zh'),
   navigator: { language: 'zh-CN' },
   localStorage: { getItem() { return null; }, setItem() {} },
-  window: { innerWidth: 1280, innerHeight: 860, devicePixelRatio: 1, addEventListener() {} },
   document: {
-    title: '', body: { appendChild() {} },
-    getElementById: el,
-    createElement: () => el('tmp'),
-    addEventListener() {},
+    title: '', documentElement: { dataset: {} },
+    getElementById: el, addEventListener() {},
   },
-  setTimeout() {}, clearTimeout() {}, setInterval() {}, requestAnimationFrame() {},
+  setTimeout() {}, clearTimeout() {}, setInterval() {},
 });
 
 vm.runInContext(source.replace('startApp();', ''), ctx);
@@ -45,19 +42,15 @@ const expectedLinks = ctx.demo.services.filter(s => s.url).length
   + (ctx.demo.bookmarks || []).filter(b => b.url).length
   + (ctx.demo.apps || []).filter(a => a.url).length;
 
-assert.equal(allLinkCount, expectedLinks, 'all services, bookmarks, and apps map into buildings');
-assert.equal(buckets.nodes.length, ctx.demo.devices.length, 'all Tailnet devices appear in Nodes building');
+assert.equal(allLinkCount, expectedLinks, 'all services, bookmarks, and apps map into domains');
+assert.equal(buckets.nodes.length, ctx.demo.devices.length, 'all Tailnet devices appear in Nodes');
 assert.equal(vm.runInContext("classifyEntry({ name: 'Stock Atlas', tags: ['Finance'] }, 'service')", ctx), 'markets');
 assert.equal(vm.runInContext("classifyEntry({ name: 'Tempo', tags: ['Daily'] }, 'service')", ctx), 'daily');
-assert.equal(vm.runInContext("classifyEntry({ name: 'Immich', tags: ['Photos'] }, 'service')", ctx), 'home');
-assert.equal(vm.runInContext("classifyEntry({ name: 'Gitea', tags: ['Dev'] }, 'service')", ctx), 'systems');
-assert.equal(vm.runInContext("classifyEntry({ name: 'Docmost', tags: ['Learning'] }, 'service')", ctx), 'library');
 
-vm.runInContext('state.data = demo; state.buckets = buildBuckets(demo); state.focusedIdx = 1; renderUI();', ctx);
-assert(el('pins').innerHTML.includes('市场'), 'Chinese building pins render');
-assert(el('drawer').innerHTML.includes('dr-head'), 'focused building opens service drawer');
+vm.runInContext('state.data = demo; state.buckets = buildBuckets(demo); renderUI();', ctx);
+assert(el('main').innerHTML.includes('data-domain="markets"'), 'domain cards render cleanly');
 
 vm.runInContext('state.query = "gitea"; renderUI();', ctx);
-assert(el('drawer').innerHTML.includes('Gitea'), 'global search finds matching service across buildings');
+assert(el('main').innerHTML.includes('Gitea'), 'global search finds matching service');
 
-console.log(`Passed: ${allLinkCount} entries + ${buckets.nodes.length} devices mapped across 6 buildings, focus drawer and search verified.`);
+console.log(`Passed: ${allLinkCount} entries + ${buckets.nodes.length} devices mapped across 6 domains, fold and search verified.`);

@@ -5,214 +5,207 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Atrium</title>
 <meta name="description" content="Atrium — Private start page for your Tailscale network and self-hosted services.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect x='2' y='2' width='20' height='20' rx='6' fill='%235FA68B'/><circle cx='12' cy='12' r='5' fill='%23FFFDF8'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect x='2' y='2' width='20' height='20' rx='5' fill='%2318181B'/><rect x='7' y='7' width='10' height='10' rx='2' fill='%23F7F7F5'/></svg>">
 <style>
   *, *::before, *::after { box-sizing: border-box; }
-  html, body {
-    margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
-    background: #9DB566 url('assets/diorama-toy.jpg') center / cover no-repeat;
-    color: #22201C;
+  :root {
+    --bg: #F6F6F4;
+    --surface: #FFFFFF;
+    --surface-hover: #F2F2EE;
+    --fg: #18181B;
+    --muted: #71717A;
+    --faint: #A1A1AA;
+    --line: rgba(24, 24, 27, 0.08);
+    --line-strong: rgba(24, 24, 27, 0.16);
+    --ok: #16A34A;
+    --shadow: 0 1px 2px rgba(24, 24, 27, 0.03), 0 4px 12px rgba(24, 24, 27, 0.02);
+  }
+  html[data-theme="dark"] {
+    --bg: #0E0F12;
+    --surface: #15171B;
+    --surface-hover: #1C1F25;
+    --fg: #F4F4F5;
+    --muted: #8E929B;
+    --faint: #585C66;
+    --line: rgba(255, 255, 255, 0.08);
+    --line-strong: rgba(255, 255, 255, 0.16);
+    --ok: #4ADE80;
+    --shadow: none;
+  }
+
+  html, body { margin: 0; padding: 0; min-height: 100%; background: var(--bg); color: var(--fg); }
+  body {
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
     -webkit-font-smoothing: antialiased;
+    transition: background .2s ease, color .2s ease;
   }
   a { color: inherit; text-decoration: none; }
   button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
   .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 
-  #gl-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; touch-action: none; }
-
-  /* Floating Sunlit Dust Motes */
-  .motes { position: fixed; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
-  .mote {
-    position: absolute; width: 3px; height: 3px; border-radius: 50%;
-    background: rgba(255, 250, 232, 0.72);
-    box-shadow: 0 0 6px rgba(255, 248, 220, 0.8);
-    animation: drift var(--dur, 18s) linear infinite;
-    animation-delay: var(--del, 0s);
-  }
-  @keyframes drift {
-    0%   { transform: translate3d(0, 102vh, 0); opacity: 0; }
-    15%  { opacity: .7; }
-    85%  { opacity: .55; }
-    100% { transform: translate3d(var(--dx, 30px), -4vh, 0); opacity: 0; }
+  .wrap {
+    max-width: 1120px; margin: 0 auto;
+    padding: max(36px, env(safe-area-inset-top)) 28px 64px;
   }
 
-  /* Top Floating HUD */
-  .hud-top {
-    position: fixed; top: max(18px, env(safe-area-inset-top)); left: 26px; right: 26px; z-index: 25;
-    display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    pointer-events: none;
+  /* Header */
+  .head {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    padding-bottom: 24px; border-bottom: 1px solid var(--line); margin-bottom: 28px;
   }
-  .hud-l, .hud-r { display: flex; align-items: center; gap: 10px; pointer-events: auto; }
-  .pill {
-    display: inline-flex; align-items: center; gap: 8px;
-    padding: 8px 15px; border-radius: 999px;
-    background: rgba(255, 253, 248, 0.84); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.92);
-    box-shadow: 0 8px 24px rgba(26, 30, 20, 0.11);
+  .head-l { display: flex; align-items: baseline; gap: 14px; }
+  .brand {
+    margin: 0; font-size: 18px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase;
   }
-  .brand { font-size: 14px; font-weight: 600; letter-spacing: .24em; text-transform: uppercase; color: #22201C; }
   .chan-tag {
     font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
-    padding: 2px 6px; border-radius: 999px; background: #E07060; color: #fff;
+    padding: 2px 7px; border-radius: 999px; background: #EA580C; color: #fff;
   }
-  .back-btn {
-    padding: 8px 14px; border-radius: 999px;
-    background: rgba(255, 253, 248, 0.90); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.95);
-    box-shadow: 0 8px 24px rgba(26, 30, 20, 0.12);
-    font-size: 12px; font-weight: 500; color: #22201C;
-    opacity: 0; transform: translateX(-8px); pointer-events: none;
-    transition: opacity .24s ease, transform .24s ease, background .15s;
-  }
-  .back-btn.show { opacity: 1; transform: translateX(0); pointer-events: auto; }
-  .back-btn:hover { background: #FFFFFF; }
+  .net-meta { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
 
-  .search-pill { width: 210px; padding: 7px 14px; }
-  .search-pill input {
+  .head-r { display: flex; align-items: center; gap: 8px; }
+  .search-box {
+    display: flex; align-items: center; gap: 8px;
+    width: 248px; padding: 7px 12px; border-radius: 9px;
+    background: var(--surface); border: 1px solid var(--line-strong);
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .search-box:focus-within { border-color: var(--fg); box-shadow: 0 0 0 3px var(--line); }
+  .search-box input {
     border: 0; outline: 0; background: transparent; width: 100%;
-    font: inherit; font-size: 12.5px; color: #22201C;
+    font: inherit; font-size: 13px; color: var(--fg);
   }
-  .search-pill input::placeholder { color: #7C776E; }
+  .search-box input::placeholder { color: var(--faint); }
+  .kbd {
+    font-size: 10px; color: var(--faint); padding: 1px 5px; border-radius: 4px;
+    border: 1px solid var(--line-strong);
+  }
+  .ctrl-btn {
+    height: 34px; min-width: 34px; padding: 0 9px; border-radius: 9px;
+    background: var(--surface); border: 1px solid var(--line);
+    font-size: 12px; font-weight: 500; color: var(--muted);
+    display: inline-grid; place-items: center;
+    transition: border-color .15s, color .15s, background .15s;
+  }
+  .ctrl-btn:hover { border-color: var(--line-strong); color: var(--fg); }
 
-  .icon-btn {
-    width: 36px; height: 36px; border-radius: 50%; padding: 0;
-    display: grid; place-items: center; font-size: 13px; font-weight: 600; color: #4A463E;
-    transition: transform .22s ease, background .15s;
+  /* Domain Grid */
+  .grid {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px;
+    align-items: start;
   }
-  .icon-btn:hover { background: #FFFFFF; transform: scale(1.06); }
+  .card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+    padding: 18px 20px 14px; box-shadow: var(--shadow);
+  }
+  .card-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-bottom: 12px; border-bottom: 1px solid var(--line); margin-bottom: 8px;
+  }
+  .card-title { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; }
+  .dot-tag { width: 7px; height: 7px; border-radius: 2px; flex: none; }
+  .card-cnt { font-size: 11px; color: var(--faint); font-variant-numeric: tabular-nums; }
 
-  /* Projected Interactive Landmark Pins */
-  .pins { position: fixed; inset: 0; z-index: 12; pointer-events: none; overflow: hidden; }
-  .pin {
-    position: absolute; transform: translate(-50%, -100%);
-    pointer-events: auto; cursor: pointer;
-    display: inline-flex; align-items: center; gap: 7px;
-    padding: 6px 12px; border-radius: 999px;
-    background: rgba(255, 253, 248, 0.88); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-    border: 1px solid rgba(255, 255, 255, 0.95);
-    box-shadow: 0 8px 22px rgba(24, 28, 18, 0.16);
-    font-size: 12px; font-weight: 600; color: #22201C;
-    transition: opacity .28s ease, transform .22s cubic-bezier(.16,1,.3,1), background .18s;
-    white-space: nowrap;
-  }
-  .pin.dim { opacity: 0.28; }
-  .pin:hover, .pin.active {
-    opacity: 1; background: #FFFFFF;
-    transform: translate(-50%, -118%) scale(1.06);
-    box-shadow: 0 14px 30px rgba(24, 28, 18, 0.22);
-  }
-  .pin-dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
-  .pin-cnt { font-size: 10px; color: #7C776E; font-weight: 500; }
-
-  /* Click Ripple VFX */
-  .ripple {
-    position: fixed; z-index: 11; pointer-events: none;
-    width: 60px; height: 60px; border-radius: 50%;
-    border: 2px solid rgba(255, 255, 255, 0.92);
-    box-shadow: 0 0 18px rgba(255, 248, 220, 0.72);
-    animation: rip .65s cubic-bezier(.16,1,.3,1) forwards;
-  }
-  @keyframes rip {
-    0%   { opacity: .95; transform: translate(-50%, -50%) scale(.35); }
-    100% { opacity: 0;   transform: translate(-50%, -50%) scale(2.8); }
-  }
-
-  /* Service Drawer */
-  .drawer {
-    position: fixed; right: 26px; bottom: 26px; z-index: 30;
-    width: 344px; max-height: min(68vh, 520px);
-    display: flex; flex-direction: column;
-    padding: 18px 20px; border-radius: 22px;
-    background: rgba(255, 253, 248, 0.92); backdrop-filter: blur(28px); -webkit-backdrop-filter: blur(28px);
-    border: 1px solid rgba(255, 255, 255, 0.96);
-    box-shadow: 0 24px 64px rgba(20, 24, 16, 0.22);
-    opacity: 0; transform: translateY(20px) scale(.97); pointer-events: none;
-    transition: opacity .32s cubic-bezier(.16,1,.3,1), transform .32s cubic-bezier(.16,1,.3,1);
-  }
-  .drawer.open { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
-  .dr-head {
+  .list { display: flex; flex-direction: column; gap: 1px; }
+  .row {
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    padding-bottom: 12px; border-bottom: 1px solid rgba(34, 32, 28, 0.08); margin-bottom: 8px;
-    flex: none;
+    padding: 8px 8px; margin: 0 -8px; border-radius: 8px; text-align: left; width: calc(100% + 16px);
+    transition: background .14s ease;
   }
-  .dr-title { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; }
-  .dr-nav { display: flex; align-items: center; gap: 6px; }
-  .dr-step {
-    width: 26px; height: 26px; border-radius: 50%;
-    border: 1px solid rgba(34, 32, 28, 0.14); font-size: 12px; color: #524E46;
-    display: grid; place-items: center; transition: background .15s;
+  .row:hover { background: var(--surface-hover); }
+  .row-main { min-width: 0; flex: 1; }
+  .row-name {
+    font-size: 13.5px; font-weight: 500; color: var(--fg);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  .dr-step:hover { background: rgba(34, 32, 28, 0.08); color: #111; }
-  .dr-list { overflow-y: auto; display: flex; flex-direction: column; gap: 2px; padding-right: 2px; }
-  .dr-item {
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    padding: 9px 10px; border-radius: 10px; font-size: 13.5px; text-align: left; width: 100%;
-    transition: background .15s, transform .15s;
+  .row-sub {
+    font-size: 11.5px; color: var(--muted); margin-top: 1px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  .dr-item:hover { background: rgba(34, 32, 28, 0.06); transform: translateX(2px); }
-  .dr-main { min-width: 0; flex: 1; }
-  .dr-name { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .dr-note { font-size: 11px; color: #7C776E; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .dr-right { font-size: 11px; color: #7C776E; white-space: nowrap; display: flex; align-items: center; gap: 6px; }
-  .status-dot { width: 6px; height: 6px; border-radius: 50%; background: #3E9E68; flex: none; }
-  .status-dot.off { background: #B8B2A6; }
-  .dr-empty { padding: 14px 2px; font-size: 13px; color: #7C776E; }
+  .row-r {
+    display: inline-flex; align-items: center; gap: 6px; flex: none;
+    font-size: 11px; color: var(--muted);
+  }
+  .st { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); flex: none; }
+  .st.off { background: var(--faint); opacity: .45; }
 
-  .hud-foot {
-    position: fixed; left: 26px; bottom: 22px; z-index: 20;
-    padding: 6px 13px; border-radius: 999px;
-    background: rgba(255, 253, 248, 0.72); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-    font-size: 10.5px; letter-spacing: .08em; color: #4A463E; pointer-events: none;
+  .more-btn {
+    margin-top: 8px; padding: 6px 0 2px; width: 100%; text-align: left;
+    border-top: 1px dashed var(--line);
+    font-size: 11.5px; color: var(--muted);
+    transition: color .15s;
   }
+  .more-btn:hover { color: var(--fg); }
+
+  /* Search Results Panel */
+  .search-panel {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+    padding: 18px 22px; box-shadow: var(--shadow);
+  }
+  .search-head {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding-bottom: 12px; border-bottom: 1px solid var(--line); margin-bottom: 8px;
+    font-size: 13px; font-weight: 600;
+  }
+  .search-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 20px; }
+  .empty { padding: 18px 0; font-size: 13px; color: var(--muted); }
+
+  /* Footer */
+  .foot {
+    margin-top: 32px; padding-top: 18px; border-top: 1px solid var(--line);
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px;
+    font-size: 11.5px; color: var(--muted);
+  }
+  .foot-nodes { display: flex; flex-wrap: wrap; gap: 14px; }
+  .foot-nodes .on { color: var(--fg); font-weight: 500; }
 
   .toast {
-    position: fixed; left: 50%; bottom: 28px; z-index: 60;
-    transform: translate(-50%, 16px); opacity: 0; pointer-events: none;
-    padding: 9px 16px; border-radius: 999px;
-    background: #22201C; color: #FFFDF8; font-size: 12.5px;
+    position: fixed; left: 50%; bottom: 24px; z-index: 60;
+    transform: translate(-50%, 14px); opacity: 0; pointer-events: none;
+    padding: 8px 15px; border-radius: 999px;
+    background: var(--fg); color: var(--bg); font-size: 12px; font-weight: 500;
     transition: opacity .2s ease, transform .2s ease;
   }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
-  @media (max-width: 680px) {
-    .hud-top { left: 14px; right: 14px; top: max(14px, env(safe-area-inset-top)); }
-    .pill { padding: 6px 12px; }
-    .brand { font-size: 12px; letter-spacing: .2em; }
-    .search-pill { width: 138px; padding: 6px 11px; }
-    .icon-btn { width: 32px; height: 32px; font-size: 12px; }
-    .pin { padding: 5px 10px; font-size: 11px; }
-    .drawer {
-      left: 14px; right: 14px; bottom: max(14px, env(safe-area-inset-bottom)); width: auto;
-      max-height: 52vh; padding: 16px 16px; border-radius: 20px;
-    }
-    .hud-foot { display: none; }
+  @media (max-width: 960px) {
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
-  @media (prefers-reduced-motion: reduce) {
-    .motes, .ripple { display: none; }
+  @media (max-width: 640px) {
+    .wrap { padding: max(20px, env(safe-area-inset-top)) 16px 48px; }
+    .head { padding-bottom: 16px; margin-bottom: 18px; }
+    .brand { font-size: 15px; letter-spacing: .2em; }
+    .net-meta { display: none; }
+    .head-r { width: 100%; }
+    .search-box { flex: 1; width: auto; }
+    .kbd { display: none; }
+    .grid, .search-grid { grid-template-columns: 1fr; gap: 12px; }
+    .card { padding: 15px 16px 12px; }
   }
 </style>
 </head>
 <body>
 
-<canvas id="gl-canvas"></canvas>
-<div class="motes" id="motes" aria-hidden="true"></div>
-<div class="pins" id="pins"></div>
+<div class="wrap">
+  <header class="head">
+    <div class="head-l">
+      <h1 class="brand" id="brand">Atrium</h1>
+      <span class="chan-tag" id="chan-tag" hidden></span>
+      <span class="net-meta mono" id="net-meta"></span>
+    </div>
+    <div class="head-r">
+      <label class="search-box">
+        <input id="q" type="search" autocomplete="off">
+        <span class="kbd mono">/</span>
+      </label>
+      <button type="button" class="ctrl-btn mono" id="lang-btn" title="Language"></button>
+      <button type="button" class="ctrl-btn" id="theme-btn" title="Light / Dark">☀</button>
+    </div>
+  </header>
 
-<header class="hud-top">
-  <div class="hud-l">
-    <div class="pill"><span class="brand" id="brand">Atrium</span><span class="chan-tag" id="chan-tag" hidden></span></div>
-    <button type="button" class="back-btn" id="back-btn"></button>
-  </div>
-  <div class="hud-r mono">
-    <label class="pill search-pill"><input id="q" type="search" autocomplete="off"></label>
-    <button type="button" class="pill icon-btn" id="lang-btn" title="Language"></button>
-    <button type="button" class="pill icon-btn" id="mood-btn" title="Morning / Dusk">☀</button>
-  </div>
-</header>
-
-<aside class="drawer" id="drawer" aria-live="polite"></aside>
-<div class="hud-foot mono" id="hud-foot"></div>
+  <main id="main"></main>
+  <footer class="foot mono" id="foot"></footer>
+</div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -222,38 +215,41 @@ if (typeof location !== 'undefined' && !location.pathname.endsWith('/') && !loca
 
 const I18N = {
   zh: {
-    back: '← 全景',
-    search: '/ 搜索服务或设备…',
+    search: '搜索服务或设备…',
     preview: '测试版',
     empty: '暂无匹配项',
+    more: n => `展开其余 ${n} 项`,
+    less: '收起',
     copied: ip => `已复制 ${ip}`,
-    foot: (net, on, total, count) => `${net} · ${on}/${total} 在线 · ${count} 项入口`,
     online: '在线',
     offline: '离线',
+    summary: (on, total, entries) => `${on}/${total} 在线 · ${entries} 项入口`,
     names: { daily: '日常', markets: '市场', library: '书房', home: '生活', systems: '工程', nodes: '设备' },
   },
   en: {
-    back: '← Overview',
-    search: '/ Search services or nodes…',
+    search: 'Search services or nodes…',
     preview: 'PREVIEW',
     empty: 'No matching entries',
+    more: n => `Show ${n} more`,
+    less: 'Collapse',
     copied: ip => `Copied ${ip}`,
-    foot: (net, on, total, count) => `${net} · ${on}/${total} online · ${count} entries`,
     online: 'online',
     offline: 'offline',
+    summary: (on, total, entries) => `${on}/${total} online · ${entries} entries`,
     names: { daily: 'Daily', markets: 'Markets', library: 'Library', home: 'Home', systems: 'Systems', nodes: 'Nodes' },
   },
 };
 
 const BUILDINGS = [
-  { id: 'daily',   color: '#E07060', u: 0.325, v: 0.25, pinDy: -0.10 },
-  { id: 'markets', color: '#5FA68B', u: 0.495, v: 0.27, pinDy: -0.10 },
-  { id: 'library', color: '#A37243', u: 0.685, v: 0.31, pinDy: -0.11 },
-  { id: 'home',    color: '#5E9B70', u: 0.235, v: 0.51, pinDy: -0.11 },
-  { id: 'systems', color: '#63768C', u: 0.435, v: 0.67, pinDy: -0.10 },
-  { id: 'nodes',   color: '#E0A82E', u: 0.775, v: 0.54, pinDy: -0.11 },
+  { id: 'daily',   color: '#C25A3C' },
+  { id: 'markets', color: '#2F6F57' },
+  { id: 'library', color: '#8A6338' },
+  { id: 'home',    color: '#3F6E5C' },
+  { id: 'systems', color: '#334E6E' },
+  { id: 'nodes',   color: '#71717A' },
 ];
 
+const FOLD_LIMIT = 6;
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 function classifyEntry(item, kind) {
@@ -279,7 +275,6 @@ function buildBuckets(data) {
 
   for (const s of data.services || []) {
     if (!s.url) continue;
-    // Skip redundant bare root self-link pointing to Atrium itself
     if (s.name === selfName && /ts\.net\/?$/.test(s.url)) continue;
     const liveLine = Array.isArray(s.live) ? s.live.join(' · ') : (s.live || '');
     const id = classifyEntry(s, 'service');
@@ -338,12 +333,13 @@ const state = {
   data: null,
   buckets: Object.fromEntries(BUILDINGS.map(b => [b.id, []])),
   lang: 'zh',
-  mood: 'morning',
-  focusedIdx: -1,
+  theme: 'light',
   query: '',
+  expanded: {},
 };
 
 const $ = id => document.getElementById(id);
+function T() { return I18N[state.lang] || I18N.zh; }
 
 function initLang(dataLang) {
   const qs = new URLSearchParams(location.search).get('lang');
@@ -351,8 +347,6 @@ function initLang(dataLang) {
   const pick = qs || saved || dataLang || (navigator.language && navigator.language.startsWith('zh') ? 'zh' : 'en');
   state.lang = pick === 'en' ? 'en' : 'zh';
 }
-
-function T() { return I18N[state.lang] || I18N.zh; }
 
 function showToast(msg) {
   const el = $('toast');
@@ -363,103 +357,32 @@ function showToast(msg) {
   showToast._t = setTimeout(() => el.classList.remove('show'), 1800);
 }
 
-// ── Camera & 2.5D Coordinate Mapping ──
-const cam = {
-  cx: 0.5, cy: 0.5, tx: 0.5, ty: 0.5,
-  zoom: 1.0, tzoom: 1.0,
-  focus: 0.0, tfocus: 0.0,
-  dusk: 0.0, tdusk: 0.0,
-  mx: 0.0, my: 0.0, tmx: 0.0, tmy: 0.0,
-};
-
-function imageToScreen(u, v) {
-  const w = window.innerWidth || 1280, h = window.innerHeight || 860;
-  const aspect = w / h, imgAspect = 16 / 9;
-  let sx = (u - cam.cx) * cam.zoom;
-  let sy = (v - cam.cy) * cam.zoom;
-  if (aspect > imgAspect) sy /= (imgAspect / aspect);
-  else sx /= (aspect / imgAspect);
-  return { x: (sx + 0.5) * w, y: (sy + 0.5) * h };
-}
-
-function spawnRipple(u, v) {
-  const pt = imageToScreen(u, v);
-  const el = document.createElement('div');
-  el.className = 'ripple';
-  el.style.left = `${pt.x}px`;
-  el.style.top = `${pt.y}px`;
-  document.body.appendChild(el);
-  setTimeout(() => el.remove(), 680);
-}
-
-function focusBuilding(idx) {
-  state.focusedIdx = idx;
-  state.query = '';
-  if ($('q')) $('q').value = '';
-  const b = BUILDINGS[idx];
-  spawnRipple(b.u, b.v);
-  const isPhone = window.innerWidth <= 680;
-  cam.tx = Math.max(0.22, Math.min(0.78, b.u + (isPhone ? 0 : 0.06)));
-  cam.ty = Math.max(0.22, Math.min(0.78, b.v + (isPhone ? 0.09 : 0.02)));
-  cam.tzoom = isPhone ? 1.52 : 1.70;
-  cam.tfocus = 1.0;
-  renderUI();
-}
-
-function resetOverview() {
-  state.focusedIdx = -1;
-  state.query = '';
-  if ($('q')) $('q').value = '';
-  cam.tx = 0.5; cam.ty = 0.5;
-  cam.tzoom = 1.0; cam.tfocus = 0.0;
-  renderUI();
-}
-
-function renderPins() {
-  const pins = $('pins');
-  if (!pins) return;
-  const t = T();
-  const inFocus = state.focusedIdx >= 0 && !state.query.trim();
-  pins.innerHTML = BUILDINGS.map((b, i) => {
-    const cnt = (state.buckets[b.id] || []).length;
-    const cls = 'pin' + (inFocus && i === state.focusedIdx ? ' active' : inFocus ? ' dim' : '');
-    return `<button type="button" class="${cls}" data-bidx="${i}">
-      <i class="pin-dot" style="background:${b.color}"></i>
-      <span>${esc(t.names[b.id])}</span>
-      <span class="pin-cnt mono">${cnt}</span>
-    </button>`;
-  }).join('');
-}
-
 function renderRow(item) {
   const t = T();
   if (item.kind === 'device') {
-    const badge = item.up ? t.online : t.offline;
-    return `<button type="button" class="dr-item" data-copy="${esc(item.ip || item.dns)}">
-      <div class="dr-main">
-        <div class="dr-name">${esc(item.name)}</div>
-        <div class="dr-note mono">${esc(item.sub)}</div>
+    return `<button type="button" class="row" data-copy="${esc(item.ip || item.dns)}">
+      <div class="row-main">
+        <div class="row-name">${esc(item.name)}</div>
+        <div class="row-sub mono">${esc(item.sub)}</div>
       </div>
-      <span class="dr-right mono"><i class="status-dot ${item.up ? '' : 'off'}"></i>${esc(badge)}</span>
+      <span class="row-r mono"><i class="st ${item.up ? '' : 'off'}"></i>${esc(item.up ? t.online : t.offline)}</span>
     </button>`;
   }
-  return `<a class="dr-item" href="${esc(item.url)}" target="_blank" rel="noopener">
-    <div class="dr-main">
-      <div class="dr-name">${esc(item.name)}</div>
-      ${item.sub ? `<div class="dr-note">${esc(item.sub)}</div>` : ''}
+  return `<a class="row" href="${esc(item.url)}" target="_blank" rel="noopener">
+    <div class="row-main">
+      <div class="row-name">${esc(item.name)}</div>
+      ${item.sub ? `<div class="row-sub">${esc(item.sub)}</div>` : ''}
     </div>
-    <span class="dr-right"><i class="status-dot ${item.up ? '' : 'off'}"></i>↗</span>
+    <span class="row-r"><i class="st ${item.up ? '' : 'off'}"></i>↗</span>
   </a>`;
 }
 
 function renderUI() {
   const t = T();
-  if ($('back-btn')) {
-    $('back-btn').textContent = t.back;
-    $('back-btn').classList.toggle('show', state.focusedIdx >= 0 || Boolean(state.query.trim()));
-  }
+  if (document.documentElement) document.documentElement.dataset.theme = state.theme;
   if ($('q')) $('q').placeholder = t.search;
   if ($('lang-btn')) $('lang-btn').textContent = state.lang === 'zh' ? 'EN' : '中';
+  if ($('theme-btn')) $('theme-btn').textContent = state.theme === 'dark' ? '◐' : '☀';
 
   if (state.data) {
     const title = state.data.title || 'Atrium';
@@ -473,205 +396,49 @@ function renderUI() {
     const devs = state.data.devices || [];
     const on = devs.filter(d => d.online).length;
     const totalEntries = BUILDINGS.filter(b => b.id !== 'nodes').reduce((n, b) => n + (state.buckets[b.id] || []).length, 0);
-    if ($('hud-foot')) $('hud-foot').textContent = t.foot(state.data.tailnet || 'tailnet', on, devs.length, totalEntries);
+    if ($('net-meta')) $('net-meta').textContent = `${state.data.tailnet || 'tailnet'} · ${t.summary(on, devs.length, totalEntries)}`;
+    if ($('foot')) {
+      const onlineNodes = devs.filter(d => d.online).slice(0, 4).map(d => `<span class="on">${esc(d.name)} ${esc(d.ip || '')}</span>`).join('');
+      $('foot').innerHTML = `<div class="foot-nodes">${onlineNodes || esc(state.data.tailnet || '')}</div><span>${esc(t.summary(on, devs.length, totalEntries))}</span>`;
+    }
   }
 
-  renderPins();
-
-  const drawer = $('drawer');
-  if (!drawer) return;
+  const main = $('main');
+  if (!main) return;
   const q = state.query.trim().toLowerCase();
   if (q) {
     const all = BUILDINGS.flatMap(b => state.buckets[b.id] || []);
     const hits = all.filter(it => `${it.name} ${it.sub} ${t.names[it.domain]}`.toLowerCase().includes(q));
-    drawer.innerHTML = `
-      <div class="dr-head">
-        <span class="dr-title">“${esc(state.query.trim())}”</span>
-        <span class="mono" style="font-size:11px;color:#7C776E">${hits.length}</span>
-      </div>
-      <div class="dr-list">${hits.length ? hits.slice(0, 24).map(renderRow).join('') : `<div class="dr-empty">${esc(t.empty)}</div>`}</div>`;
-    drawer.classList.add('open');
+    main.innerHTML = `<section class="search-panel">
+      <div class="search-head"><span>“${esc(state.query.trim())}”</span><span class="mono" style="color:var(--muted)">${hits.length}</span></div>
+      ${hits.length ? `<div class="search-grid">${hits.map(renderRow).join('')}</div>` : `<div class="empty">${esc(t.empty)}</div>`}
+    </section>`;
     return;
   }
 
-  if (state.focusedIdx >= 0) {
-    const b = BUILDINGS[state.focusedIdx];
+  main.innerHTML = `<div class="grid">${BUILDINGS.map(b => {
     const list = state.buckets[b.id] || [];
-    drawer.innerHTML = `
-      <div class="dr-head">
-        <span class="dr-title"><i class="pin-dot" style="background:${b.color}"></i>${esc(t.names[b.id])}</span>
-        <div class="dr-nav">
-          <span class="mono" style="font-size:11px;color:#7C776E;margin-right:4px">${list.length}</span>
-          <button type="button" class="dr-step" data-step="-1" aria-label="Prev">‹</button>
-          <button type="button" class="dr-step" data-step="1" aria-label="Next">›</button>
-        </div>
+    const isOpen = Boolean(state.expanded[b.id]);
+    const shown = isOpen ? list : list.slice(0, FOLD_LIMIT);
+    const hiddenCount = list.length - shown.length;
+    return `<section class="card" data-domain="${b.id}">
+      <div class="card-head">
+        <span class="card-title"><i class="dot-tag" style="background:${b.color}"></i>${esc(t.names[b.id])}</span>
+        <span class="card-cnt mono">${list.length}</span>
       </div>
-      <div class="dr-list">${list.length ? list.map(renderRow).join('') : `<div class="dr-empty">${esc(t.empty)}</div>`}</div>`;
-    drawer.classList.add('open');
-  } else {
-    drawer.classList.remove('open');
-  }
-}
-
-// ── Zero-Dependency WebGL 2.5D Diorama Shader Renderer ──
-function initWebGL() {
-  const canvas = $('gl-canvas');
-  if (!canvas || !canvas.getContext) return null;
-  const gl = canvas.getContext('webgl', { antialias: true, preserveDrawingBuffer: true });
-  if (!gl) return null;
-
-  const vsSrc = `
-    attribute vec2 aPos;
-    varying vec2 vUv;
-    void main() {
-      vUv = aPos * 0.5 + 0.5;
-      gl_Position = vec4(aPos, 0.0, 1.0);
-    }
-  `;
-  const fsSrc = `
-    precision mediump float;
-    uniform sampler2D uTex;
-    uniform float uTime;
-    uniform vec2 uMouse;
-    uniform vec2 uCam;
-    uniform float uZoom;
-    uniform float uAspect;
-    uniform float uDusk;
-    uniform float uFocus;
-    varying vec2 vUv;
-
-    float depthAt(vec2 uv) {
-      float island = smoothstep(0.48, 0.14, length((uv - vec2(0.50, 0.50)) * vec2(1.0, 1.25)));
-      float b1 = smoothstep(0.14, 0.02, length(uv - vec2(0.325, 0.72)));
-      float b2 = smoothstep(0.13, 0.02, length(uv - vec2(0.495, 0.70)));
-      float b3 = smoothstep(0.15, 0.02, length(uv - vec2(0.685, 0.67)));
-      float b4 = smoothstep(0.14, 0.02, length(uv - vec2(0.775, 0.45)));
-      float b5 = smoothstep(0.13, 0.02, length(uv - vec2(0.435, 0.33)));
-      float b6 = smoothstep(0.14, 0.02, length(uv - vec2(0.235, 0.48)));
-      return clamp(island * 0.45 + max(max(b1, b2), max(max(b3, b4), max(b5, b6))) * 0.55, 0.0, 1.0);
-    }
-
-    void main() {
-      float imgAspect = 16.0 / 9.0;
-      vec2 screen = vUv - 0.5;
-      if (uAspect > imgAspect) {
-        screen.y *= imgAspect / uAspect;
-      } else {
-        screen.x *= uAspect / imgAspect;
-      }
-      vec2 uv = vec2(uCam.x, 1.0 - uCam.y) + screen / uZoom;
-      float d = depthAt(uv);
-      vec2 parallax = uMouse * (d - 0.25) * 0.015 / uZoom;
-      uv = clamp(uv + parallax, 0.002, 0.998);
-
-      vec2 pondDelta = (uv - vec2(0.50, 0.445)) * vec2(1.0, 1.75);
-      float pondMask = smoothstep(0.16, 0.08, length(pondDelta));
-      vec2 wave = vec2(
-        sin(uv.y * 95.0 + uTime * 2.2) * 0.0012,
-        cos(uv.x * 80.0 - uTime * 1.8) * 0.0009
-      ) * pondMask;
-
-      vec2 sampleUv = vec2(uv.x + wave.x, 1.0 - (uv.y + wave.y));
-      vec3 col = texture2D(uTex, sampleUv).rgb;
-
-      float glint = pow(max(0.0, sin(uv.x * 110.0 + uTime * 2.6) * cos(uv.y * 120.0 - uTime * 2.1)), 10.0);
-      col += vec3(0.95, 1.0, 0.98) * glint * pondMask * 0.22;
-
-      float vig = smoothstep(0.32, 0.86, length(vUv - 0.5));
-      col *= mix(1.0, 1.0 - vig * 0.18, uFocus);
-
-      vec3 duskGrade = col * vec3(1.08, 0.90, 0.78) + vec3(0.04, 0.015, 0.0);
-      col = mix(col, duskGrade, uDusk);
-      gl_FragColor = vec4(col, 1.0);
-    }
-  `;
-
-  function compile(type, src) {
-    const sh = gl.createShader(type);
-    gl.shaderSource(sh, src);
-    gl.compileShader(sh);
-    return sh;
-  }
-  const prog = gl.createProgram();
-  gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSrc));
-  gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc));
-  gl.linkProgram(prog);
-  gl.useProgram(prog);
-
-  const buf = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-  const loc = gl.getAttribLocation(prog, 'aPos');
-  gl.enableVertexAttribArray(loc);
-  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-
-  const tex = gl.createTexture();
-  gl.bindTexture(gl.TEXTURE_2D, tex);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([157, 181, 102, 255]));
-
-  let texReady = false;
-  const img = new Image();
-  img.onload = () => {
-    gl.bindTexture(gl.TEXTURE_2D, tex);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
-    texReady = true;
-  };
-  img.src = 'assets/diorama-toy.jpg';
-
-  const u = name => gl.getUniformLocation(prog, name);
-  const locs = {
-    time: u('uTime'), mouse: u('uMouse'), cam: u('uCam'),
-    zoom: u('uZoom'), aspect: u('uAspect'), dusk: u('uDusk'), focus: u('uFocus'),
-  };
-
-  function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = window.innerWidth || 1280, h = window.innerHeight || 860;
-    canvas.width = Math.floor(w * dpr);
-    canvas.height = Math.floor(h * dpr);
-    gl.viewport(0, 0, canvas.width, canvas.height);
-    gl.uniform1f(locs.aspect, w / h);
-  }
-  window.addEventListener('resize', resize);
-  resize();
-
-  return function draw(t) {
-    if (!texReady) return;
-    gl.uniform1f(locs.time, t);
-    gl.uniform2f(locs.mouse, cam.mx, cam.my);
-    gl.uniform2f(locs.cam, cam.cx, cam.cy);
-    gl.uniform1f(locs.zoom, cam.zoom);
-    gl.uniform1f(locs.dusk, cam.dusk);
-    gl.uniform1f(locs.focus, cam.focus);
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  };
-}
-
-function initMotes() {
-  const host = $('motes');
-  if (!host) return;
-  let html = '';
-  for (let i = 0; i < 24; i++) {
-    const left = (Math.random() * 100).toFixed(1);
-    const dur = (14 + Math.random() * 14).toFixed(1);
-    const del = (-Math.random() * 20).toFixed(1);
-    const dx = ((Math.random() - 0.5) * 60).toFixed(0);
-    html += `<i class="mote" style="left:${left}%;--dur:${dur}s;--del:${del}s;--dx:${dx}px"></i>`;
-  }
-  host.innerHTML = html;
+      <div class="list">${shown.length ? shown.map(renderRow).join('') : `<div class="empty">${esc(t.empty)}</div>`}</div>
+      ${list.length > FOLD_LIMIT ? `<button type="button" class="more-btn" data-toggle="${b.id}">${esc(isOpen ? t.less : t.more(hiddenCount))}</button>` : ''}
+    </section>`;
+  }).join('')}</div>`;
 }
 
 function bindEvents() {
   document.addEventListener('click', e => {
-    const pin = e.target.closest && e.target.closest('[data-bidx]');
-    if (pin) { focusBuilding(Number(pin.dataset.bidx)); return; }
-    const step = e.target.closest && e.target.closest('[data-step]');
-    if (step && state.focusedIdx >= 0) {
-      focusBuilding((state.focusedIdx + Number(step.dataset.step) + BUILDINGS.length) % BUILDINGS.length);
+    const tog = e.target.closest && e.target.closest('[data-toggle]');
+    if (tog) {
+      const id = tog.dataset.toggle;
+      state.expanded[id] = !state.expanded[id];
+      renderUI();
       return;
     }
     const copy = e.target.closest && e.target.closest('[data-copy]');
@@ -682,54 +449,23 @@ function bindEvents() {
       } else {
         showToast(val);
       }
-      return;
     }
-    if (e.target === $('gl-canvas') && state.focusedIdx >= 0) resetOverview();
   });
 
-  if ($('back-btn')) $('back-btn').addEventListener('click', resetOverview);
   if ($('q')) $('q').addEventListener('input', e => { state.query = e.target.value; renderUI(); });
   if ($('lang-btn')) $('lang-btn').addEventListener('click', () => {
     state.lang = state.lang === 'zh' ? 'en' : 'zh';
     try { localStorage.setItem('atrium-lang', state.lang); } catch {}
     renderUI();
   });
-  if ($('mood-btn')) $('mood-btn').addEventListener('click', () => {
-    state.mood = state.mood === 'morning' ? 'dusk' : 'morning';
-    cam.tdusk = state.mood === 'dusk' ? 1.0 : 0.0;
-    $('mood-btn').textContent = state.mood === 'dusk' ? '◐' : '☀';
-    try { localStorage.setItem('atrium-mood', state.mood); } catch {}
+  if ($('theme-btn')) $('theme-btn').addEventListener('click', () => {
+    state.theme = state.theme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('atrium-theme', state.theme); } catch {}
+    renderUI();
   });
-
-  window.addEventListener('mousemove', e => {
-    cam.tmx = (e.clientX / Math.max(window.innerWidth, 1)) * 2 - 1;
-    cam.tmy = -((e.clientY / Math.max(window.innerHeight, 1)) * 2 - 1);
-  });
-
-  // Mobile touch drag to pan smoothly across the 16:9 miniature island
-  let dragging = false, lastX = 0, lastY = 0;
-  const canvas = $('gl-canvas');
-  if (canvas) {
-    canvas.addEventListener('pointerdown', e => {
-      if (e.pointerType === 'mouse') return;
-      dragging = true; lastX = e.clientX; lastY = e.clientY;
-    });
-    window.addEventListener('pointermove', e => {
-      if (!dragging) return;
-      const dx = (e.clientX - lastX) / Math.max(window.innerWidth, 1);
-      const dy = (e.clientY - lastY) / Math.max(window.innerHeight, 1);
-      cam.tx = Math.max(0.22, Math.min(0.78, cam.tx - dx * 0.55 / cam.zoom));
-      cam.ty = Math.max(0.22, Math.min(0.78, cam.ty - dy * 0.55 / cam.zoom));
-      lastX = e.clientX; lastY = e.clientY;
-    });
-    window.addEventListener('pointerup', () => { dragging = false; });
-  }
-
   document.addEventListener('keydown', e => {
     if (e.key === '/' && document.activeElement !== $('q')) { e.preventDefault(); if ($('q')) $('q').focus(); }
-    if (e.key === 'Escape') { if ($('q')) $('q').blur(); resetOverview(); }
-    if (e.key === 'ArrowRight' && state.focusedIdx >= 0) focusBuilding((state.focusedIdx + 1) % BUILDINGS.length);
-    if (e.key === 'ArrowLeft' && state.focusedIdx >= 0) focusBuilding((state.focusedIdx - 1 + BUILDINGS.length) % BUILDINGS.length);
+    if (e.key === 'Escape' && $('q')) { state.query = ''; $('q').value = ''; $('q').blur(); renderUI(); }
   });
 }
 
@@ -742,50 +478,16 @@ function load() {
       initLang(data.lang);
       renderUI();
     })
-    .catch(() => {
-      showToast('Failed to load data.json');
-    });
+    .catch(() => showToast('Failed to load data.json'));
 }
 
 function startApp() {
   try {
-    if (localStorage.getItem('atrium-mood') === 'dusk') {
-      state.mood = 'dusk'; cam.dusk = 1.0; cam.tdusk = 1.0;
-      if ($('mood-btn')) $('mood-btn').textContent = '◐';
-    }
+    if (localStorage.getItem('atrium-theme') === 'dark') state.theme = 'dark';
   } catch {}
-  initMotes();
   bindEvents();
-  const drawGL = initWebGL();
   load();
   setInterval(load, 60000);
-
-  let t = 0;
-  function frame() {
-    requestAnimationFrame(frame);
-    t += 0.016;
-    cam.cx += (cam.tx - cam.cx) * 0.09;
-    cam.cy += (cam.ty - cam.cy) * 0.09;
-    cam.zoom += (cam.tzoom - cam.zoom) * 0.09;
-    cam.focus += (cam.tfocus - cam.focus) * 0.09;
-    cam.dusk += (cam.tdusk - cam.dusk) * 0.06;
-    cam.mx += (cam.tmx - cam.mx) * 0.06;
-    cam.my += (cam.tmy - cam.my) * 0.06;
-
-    if (drawGL) drawGL(t);
-
-    const pins = $('pins');
-    if (pins) {
-      const nodes = pins.children;
-      for (let i = 0; i < BUILDINGS.length && i < nodes.length; i++) {
-        const b = BUILDINGS[i];
-        const pt = imageToScreen(b.u, b.v + b.pinDy);
-        nodes[i].style.left = `${pt.x}px`;
-        nodes[i].style.top = `${pt.y}px`;
-      }
-    }
-  }
-  requestAnimationFrame(frame);
 }
 
 startApp();
