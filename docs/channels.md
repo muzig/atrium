@@ -2,7 +2,7 @@
 
 **English** · [简体中文](channels.zh-CN.md)
 
-Run two copies of Tailnet Home side by side on the same server. UI changes and new apps get looked at on the preview channel first, then go to stable.
+Run two copies of Atrium side by side on the same server. UI changes and new apps get looked at on the preview channel first, then go to stable.
 
 | | Stable | Preview |
 |---|---|---|

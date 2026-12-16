@@ -1,4 +1,4 @@
-# Tailnet Home
+# Atrium
 
 [![CI](https://github.com/muzig/tailscale-home/actions/workflows/ci.yml/badge.svg)](https://github.com/muzig/tailscale-home/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/muzig/tailscale-home)](https://github.com/muzig/tailscale-home/releases) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
@@ -7,7 +7,7 @@
 A start page for your [Tailscale](https://tailscale.com) network — every device and every self-hosted service on one Metro-style screen — **plus a free, private dev loop**: ask Claude to change the code from your phone, and refresh the browser on the same phone to see it live.
 
 <p align="center">
-  <img src="docs/screenshots/desktop.png" alt="Tailnet Home on a computer, dual-screen mode" width="100%">
+  <img src="docs/screenshots/desktop.png" alt="Atrium on a computer, dual-screen mode" width="100%">
 </p>
 <p align="center">
   <img src="docs/screenshots/demo-phone.gif" alt="Phone: turnstile animation, device details, A–Z list" width="31%">
@@ -43,7 +43,7 @@ A start page for your [Tailscale](https://tailscale.com) network — every devic
 
 ## How it compares
 
-[Homepage](https://gethomepage.dev), [Glance](https://github.com/glanceapp/glance), [Dashy](https://dashy.to) and [Homer](https://github.com/bastienwirtz/homer) are great general-purpose dashboards: widgets, feeds, dozens of integrations — and a YAML file you keep in sync by hand. Tailnet Home does much less:
+[Homepage](https://gethomepage.dev), [Glance](https://github.com/glanceapp/glance), [Dashy](https://dashy.to) and [Homer](https://github.com/bastienwirtz/homer) are great general-purpose dashboards: widgets, feeds, dozens of integrations — and a YAML file you keep in sync by hand. Atrium does much less:
 
 - **Your tailnet is the config.** Devices and `tailscale serve` services show up on their own; `services.json` is only for extras.
 - **Tiny.** One HTML file and one stdlib-only Python script. Read all of it in ten minutes, fork it, change it.

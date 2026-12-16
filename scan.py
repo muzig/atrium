@@ -405,7 +405,7 @@ def main():
                 issue("live", s["name"], redact(spec, f"{type(e).__name__}: {e}"))
 
     data = {
-        "title": manual.get("title", "Tailnet Home"),
+        "title": manual.get("title", "Atrium"),
         "lang": manual.get("lang", ""),   # 空则由浏览器语言决定
         "tailnet": (status.get("CurrentTailnet") or {}).get("Name", ""),
         "suffix": status.get("MagicDNSSuffix", ""),

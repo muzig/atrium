@@ -1,4 +1,4 @@
-# Tailnet Home Apps (draft spec v1)
+# Atrium Apps (draft spec v1)
 
 **English** · [简体中文](apps.zh-CN.md)
 
@@ -6,7 +6,7 @@
 
 ## 1. Goal
 
-Today Tailnet Home shows three kinds of things: tailnet devices, services (discovered or hand-written) and private pages in `notes/`. Separately, `live` puts a few values from a JSON endpoint on the back of a tile.
+Today Atrium shows three kinds of things: tailnet devices, services (discovered or hand-written) and private pages in `notes/`. Separately, `live` puts a few values from a JSON endpoint on the back of a tile.
 
 What we want: **install an "app" on the home page the way you install an APK on an Android phone**. It gets a live tile on the Start screen, and tapping it opens its own page inside the device screen. The difference is that an app here is plain web technology: a directory of static files, with no build step and nothing executed on the server.
 
@@ -26,7 +26,7 @@ App store or index, signing and verification, server-side runtime, background jo
 
 ## 2. Mapping
 
-| Android | Tailnet Home | Notes |
+| Android | Atrium | Notes |
 |---|---|---|
 | APK | App directory `var/apps/<id>/` | One directory is one app |
 | `AndroidManifest.xml` | `manifest.json` | Name, version, tile and entry |

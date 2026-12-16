@@ -1,5 +1,5 @@
 name: Feature request
-description: Suggest an idea for Tailnet Home
+description: Suggest an idea for Atrium
 labels: [enhancement]
 body:
   - type: textarea

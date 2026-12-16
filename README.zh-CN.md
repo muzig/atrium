@@ -1,4 +1,4 @@
-# Tailnet Home
+# Atrium
 
 [![CI](https://github.com/muzig/tailscale-home/actions/workflows/ci.yml/badge.svg)](https://github.com/muzig/tailscale-home/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/muzig/tailscale-home)](https://github.com/muzig/tailscale-home/releases) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
@@ -44,7 +44,7 @@
 
 ## 和其他主页的区别
 
-[Homepage](https://gethomepage.dev)、[Glance](https://github.com/glanceapp/glance)、[Dashy](https://dashy.to)、[Homer](https://github.com/bastienwirtz/homer) 都是优秀的通用仪表盘：小组件、信息流、几十种集成，代价是一份要手动维护的 YAML。Tailnet Home 做得少得多：
+[Homepage](https://gethomepage.dev)、[Glance](https://github.com/glanceapp/glance)、[Dashy](https://dashy.to)、[Homer](https://github.com/bastienwirtz/homer) 都是优秀的通用仪表盘：小组件、信息流、几十种集成，代价是一份要手动维护的 YAML。Atrium 做得少得多：
 
 - **tailnet 就是配置。** 设备和 `tailscale serve` 的服务自动出现，`services.json` 只用来补充。
 - **小。** 一个 HTML 加一个只用标准库的 Python 脚本，十分钟能读完，fork 了随便改。
