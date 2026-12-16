@@ -91,7 +91,7 @@
 
   /* ── First Layer: Pocket Bot Resident Presence ── */
   .presence {
-    margin: clamp(48px, 12vh, 126px) 0 0; padding-bottom: 32px;
+    margin: clamp(20px, 5.5vh, 62px) 0 0; padding-bottom: 32px;
     display: flex; flex-direction: column; align-items: center; text-align: center;
   }
   .bot-stage {
@@ -178,7 +178,7 @@
     font-size: 12px; font-weight: 600; color: var(--muted);
   }
   .sh-list {
-    max-height: min(44vh, 360px); overflow-y: auto; overscroll-behavior: contain;
+    max-height: min(50vh, 420px); overflow-y: auto; overscroll-behavior: contain;
     display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 12px;
   }
   .sh-row {
@@ -236,7 +236,7 @@
   @media (max-width: 640px) {
     .shell { padding: max(18px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom)); }
     .status { display: none; }
-    .presence { margin: clamp(24px, 6vh, 52px) 0 0; padding-bottom: 24px; }
+    .presence { margin: clamp(12px, 3vh, 28px) 0 0; padding-bottom: 24px; }
     .bot-stage { width: 92px; height: 92px; margin-bottom: 12px; }
     .bot-svg { width: 86px; height: 86px; }
     .sh-list { max-height: min(42vh, 300px); }
