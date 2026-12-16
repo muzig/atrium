@@ -9,36 +9,34 @@
 <style>
   *, *::before, *::after { box-sizing: border-box; }
   :root {
-    --bg: #F6F5F1;
-    --surface: #FFFFFF;
-    --surface-soft: #FAF9F6;
-    --surface-hover: #F2F1EC;
-    --fg: #181816;
-    --muted: #76746E;
-    --faint: #A3A098;
-    --line: rgba(24, 24, 22, 0.08);
-    --line-strong: rgba(24, 24, 22, 0.16);
-    --dot-grid: rgba(24, 24, 22, 0.065);
-    --sky-glow: rgba(255, 252, 244, 0.92);
-    --edge-shade: rgba(226, 222, 212, 0.42);
+    --bg: #F5F6FA;
+    --surface: rgba(255, 255, 255, 0.76);
+    --surface-strong: rgba(255, 255, 255, 0.88);
+    --surface-soft: rgba(255, 255, 255, 0.62);
+    --surface-hover: rgba(24, 24, 28, 0.055);
+    --fg: #14151A;
+    --muted: #666A75;
+    --faint: #9297A5;
+    --line: rgba(20, 22, 30, 0.09);
+    --line-strong: rgba(20, 22, 30, 0.16);
+    --glass-edge: rgba(255, 255, 255, 0.85);
     --ok: #2F855A;
-    --shadow: 0 2px 6px rgba(24,24,22,.03), 0 12px 32px rgba(24,24,22,.045);
+    --shadow: 0 2px 8px rgba(18, 22, 38, .04), 0 14px 36px rgba(18, 22, 38, .07);
   }
   html[data-theme="dark"] {
-    --bg: #0E0F12;
-    --surface: #15171B;
-    --surface-soft: #181A1F;
-    --surface-hover: #1E2128;
-    --fg: #F4F4F5;
-    --muted: #8E929B;
-    --faint: #5C606A;
-    --line: rgba(255, 255, 255, 0.08);
-    --line-strong: rgba(255, 255, 255, 0.16);
-    --dot-grid: rgba(255, 255, 255, 0.06);
-    --sky-glow: rgba(34, 38, 48, 0.65);
-    --edge-shade: rgba(0, 0, 0, 0.45);
+    --bg: #07080D;
+    --surface: rgba(20, 22, 30, 0.68);
+    --surface-strong: rgba(24, 27, 38, 0.82);
+    --surface-soft: rgba(20, 22, 30, 0.56);
+    --surface-hover: rgba(255, 255, 255, 0.07);
+    --fg: #F5F6FA;
+    --muted: #98A0B2;
+    --faint: #646B7D;
+    --line: rgba(255, 255, 255, 0.10);
+    --line-strong: rgba(255, 255, 255, 0.18);
+    --glass-edge: rgba(255, 255, 255, 0.14);
     --ok: #4ADE80;
-    --shadow: 0 12px 32px rgba(0,0,0,.35);
+    --shadow: 0 14px 40px rgba(0, 0, 0, .45);
   }
 
   html { scrollbar-gutter: stable; }
@@ -46,20 +44,24 @@
   body {
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
     -webkit-font-smoothing: antialiased;
-    transition: background .2s ease, color .2s ease;
+    transition: background .3s ease, color .25s ease;
     background-color: var(--bg);
     background-image:
-      radial-gradient(ellipse 75% 48% at 50% 0%, var(--sky-glow) 0%, transparent 72%),
-      radial-gradient(ellipse 110% 90% at 50% 50%, transparent 55%, var(--edge-shade) 100%),
-      radial-gradient(var(--dot-grid) 1px, transparent 1px);
-    background-size: 100% 100%, 100% 100%, 24px 24px;
+      radial-gradient(ellipse 65% 55% at 15% 20%, rgba(100, 210, 255, .26), transparent 60%),
+      radial-gradient(ellipse 60% 55% at 85% 25%, rgba(167, 139, 250, .24), transparent 60%),
+      radial-gradient(ellipse 65% 55% at 50% 90%, rgba(255, 159, 122, .20), transparent 65%);
     background-attachment: fixed;
+  }
+  #bg-canvas {
+    position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0;
+    pointer-events: none; display: block;
   }
   a { color: inherit; text-decoration: none; }
   button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
   .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 
   .shell {
+    position: relative; z-index: 1;
     min-height: 100vh; min-height: 100dvh; max-width: 1360px; margin: 0 auto;
     padding: max(28px, env(safe-area-inset-top)) clamp(20px, 4vw, 48px) max(32px, env(safe-area-inset-bottom));
     display: flex; flex-direction: column;
@@ -83,9 +85,10 @@
   .ctrl-btn {
     height: 30px; min-width: 30px; padding: 0 8px; border-radius: 8px;
     background: var(--surface); border: 1px solid var(--line);
+    backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%);
     font-size: 11.5px; font-weight: 500; color: var(--muted);
     display: inline-grid; place-items: center;
-    transition: border-color .15s, color .15s;
+    transition: border-color .15s, color .15s, background .15s;
   }
   .ctrl-btn:hover { border-color: var(--line-strong); color: var(--fg); }
 
@@ -135,9 +138,10 @@
     margin-top: 26px; width: 100%; max-width: 600px;
     display: flex; align-items: center; gap: 12px;
     padding: 12px 16px; border-radius: 16px;
-    background: var(--surface); border: 1px solid var(--line-strong);
-    box-shadow: var(--shadow);
-    transition: border-color .18s, box-shadow .18s;
+    background: var(--surface-strong); border: 1px solid var(--line-strong);
+    backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%);
+    box-shadow: inset 0 1px 0 var(--glass-edge), var(--shadow);
+    transition: border-color .18s, box-shadow .18s, background .18s;
   }
   .ask-box:focus-within { border-color: var(--fg); box-shadow: 0 0 0 4px var(--line), var(--shadow); }
   .ask-box input {
@@ -169,8 +173,10 @@
   }
   .sheet-clip { overflow: hidden; min-height: 0; }
   .sheet-card {
-    background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
-    padding: 16px 20px; box-shadow: var(--shadow);
+    background: var(--surface-strong); border: 1px solid var(--line); border-radius: 18px;
+    padding: 16px 20px;
+    backdrop-filter: blur(28px) saturate(180%); -webkit-backdrop-filter: blur(28px) saturate(180%);
+    box-shadow: inset 0 1px 0 var(--glass-edge), var(--shadow);
   }
   .sh-head {
     display: flex; align-items: center; justify-content: space-between;
@@ -202,8 +208,9 @@
     display: inline-flex; align-items: center; gap: 6px;
     padding: 6px 12px; border-radius: 999px;
     background: var(--surface); border: 1px solid var(--line);
+    backdrop-filter: blur(18px) saturate(170%); -webkit-backdrop-filter: blur(18px) saturate(170%);
     font-size: 12.5px; color: var(--fg);
-    box-shadow: 0 1px 2px rgba(24,24,22,.02);
+    box-shadow: inset 0 1px 0 var(--glass-edge), 0 1px 3px rgba(18,22,38,.03);
     transition: all .16s ease;
   }
   .cap:hover { border-color: var(--line-strong); box-shadow: 0 2px 8px rgba(24,24,22,.05); }
@@ -249,6 +256,7 @@
 </style>
 </head>
 <body>
+<canvas id="bg-canvas" aria-hidden="true"></canvas>
 
 <div class="shell">
   <header class="top">
@@ -566,6 +574,7 @@ function bindEvents() {
   if ($('bot-stage')) $('bot-stage').addEventListener('click', () => {
     const st = $('bot-stage');
     st.classList.remove('hop'); void st.offsetWidth; st.classList.add('hop');
+    if (initAmbientBg.triggerPulse) initAmbientBg.triggerPulse();
     state.happy = true;
     state.whisperIdx = (state.whisperIdx + 1) % T().whispers.length;
     renderUI();
@@ -609,8 +618,153 @@ function load() {
     .catch(() => showToast('Failed to load data.json'));
 }
 
+function initAmbientBg() {
+  const cv = $('bg-canvas');
+  if (!cv || typeof cv.getContext !== 'function') return;
+  const gl = cv.getContext('webgl', { alpha: false, antialias: false, depth: false, preserveDrawingBuffer: false });
+  if (!gl) return;
+
+  const vsSrc = `attribute vec2 a;varying vec2 v;void main(){v=a*0.5+0.5;gl_Position=vec4(a,0.0,1.0);}`;
+  const fsSrc = `
+    precision highp float;
+    varying vec2 v;
+    uniform float u_t;
+    uniform float u_dark;
+    uniform float u_pulse;
+    uniform vec2 u_res;
+    uniform vec2 u_mouse;
+
+    float wave(vec2 p, float t, float f, vec2 d) {
+      return sin(dot(p, d) * f + t);
+    }
+
+    void main() {
+      vec2 asp = vec2(u_res.x / max(u_res.y, 1.0), 1.0);
+      vec2 p = (v - 0.5) * asp;
+      vec2 m = (u_mouse - 0.5) * asp * 0.22;
+      float t = u_t * 0.22;
+
+      // Multi-layer Apple liquid-silk domain warp
+      vec2 q = p + m;
+      q.x += 0.28 * sin(p.y * 2.1 + t * 1.1) + 0.14 * cos(p.x * 1.7 - t * 0.8);
+      q.y += 0.24 * cos(p.x * 1.9 - t * 0.9) + 0.12 * sin(p.y * 2.4 + t * 1.2);
+
+      vec2 r = q;
+      r.x += 0.20 * sin(q.y * 2.6 - t * 0.7 + 1.3);
+      r.y += 0.18 * cos(q.x * 2.3 + t * 0.85 + 2.1);
+
+      float s1 = 0.5 + 0.5 * sin(r.x * 2.3 + r.y * 1.4 + t * 0.9);
+      float s2 = 0.5 + 0.5 * cos(r.x * 1.8 - r.y * 2.4 - t * 0.75 + 1.1);
+      float s3 = 0.5 + 0.5 * sin((r.x - r.y) * 2.1 + t * 0.6 + 2.5);
+      float ribbon = pow(0.5 + 0.5 * sin(r.y * 3.8 + sin(r.x * 2.2 + t) * 1.4 - t * 0.6), 2.4);
+
+      // Slowly rotating palette phase (rolling luminous mood)
+      float cyc = 0.5 + 0.5 * sin(t * 0.35);
+
+      // Light mode: Pearl Alabaster + Apple Intelligence Prism Silk
+      vec3 lBase = vec3(0.968, 0.969, 0.982);
+      vec3 lCyan = mix(vec3(0.46, 0.84, 1.00), vec3(0.42, 0.92, 0.85), cyc);
+      vec3 lIris = mix(vec3(0.68, 0.58, 0.99), vec3(0.84, 0.58, 0.98), cyc);
+      vec3 lWarm = mix(vec3(1.00, 0.72, 0.56), vec3(1.00, 0.84, 0.54), cyc);
+
+      vec3 lightCol = lBase;
+      lightCol = mix(lightCol, lCyan, s1 * 0.26);
+      lightCol = mix(lightCol, lIris, s2 * 0.22);
+      lightCol = mix(lightCol, lWarm, s3 * 0.18);
+      lightCol += vec3(0.14, 0.16, 0.22) * ribbon * 0.28;
+      // Soft luminous pearl center veil so Pocket Bot & typography stay effortless to read
+      float centerVeil = smoothstep(0.92, 0.10, length((v - vec2(0.5, 0.36)) * vec2(1.15, 1.0)));
+      lightCol = mix(lightCol, vec3(0.985, 0.986, 0.992), centerVeil * 0.44);
+
+      // Dark mode: Apple Pro Obsidian + Luminous Aurora Silk
+      vec3 dBase = vec3(0.035, 0.040, 0.068);
+      vec3 dBlue = mix(vec3(0.12, 0.36, 0.92), vec3(0.04, 0.62, 0.84), cyc);
+      vec3 dViol = mix(vec3(0.48, 0.22, 0.92), vec3(0.76, 0.22, 0.66), cyc);
+      vec3 dCoral = mix(vec3(0.92, 0.32, 0.46), vec3(0.95, 0.54, 0.24), cyc);
+
+      vec3 darkCol = dBase;
+      darkCol = mix(darkCol, dBlue, s1 * 0.48);
+      darkCol = mix(darkCol, dViol, s2 * 0.44);
+      darkCol = mix(darkCol, dCoral, s3 * 0.28);
+      darkCol += vec3(0.28, 0.55, 0.95) * ribbon * 0.22;
+      darkCol = mix(darkCol, dBase, centerVeil * 0.34);
+
+      // Gentle radial prism ripple when Pocket Bot is tapped
+      float distBot = length((v - vec2(0.5, 0.24)) * asp);
+      float ring = exp(-pow((distBot - (1.0 - u_pulse) * 1.1) * 9.0, 2.0)) * u_pulse;
+      vec3 col = mix(lightCol, darkCol, u_dark);
+      col += mix(vec3(0.25, 0.38, 0.65), vec3(0.5, 0.7, 1.0), u_dark) * ring * 0.18;
+
+      gl_FragColor = vec4(col, 1.0);
+    }
+  `;
+
+  function compile(type, src) {
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    return gl.getShaderParameter(sh, gl.COMPILE_STATUS) ? sh : null;
+  }
+  const vs = compile(gl.VERTEX_SHADER, vsSrc);
+  const fs = compile(gl.FRAGMENT_SHADER, fsSrc);
+  if (!vs || !fs) return;
+  const prog = gl.createProgram();
+  gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+  gl.useProgram(prog);
+
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(prog, 'a');
+  gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+  const uT = gl.getUniformLocation(prog, 'u_t');
+  const uDark = gl.getUniformLocation(prog, 'u_dark');
+  const uPulse = gl.getUniformLocation(prog, 'u_pulse');
+  const uRes = gl.getUniformLocation(prog, 'u_res');
+  const uMouse = gl.getUniformLocation(prog, 'u_mouse');
+
+  let mx = 0.5, my = 0.5, tx = 0.5, ty = 0.5, darkVal = state.theme === 'dark' ? 1 : 0, pulse = 0;
+  window.addEventListener('mousemove', e => {
+    tx = e.clientX / Math.max(window.innerWidth, 1);
+    ty = 1.0 - e.clientY / Math.max(window.innerHeight, 1);
+  });
+  initAmbientBg.triggerPulse = () => { pulse = 1.0; };
+
+  function resize() {
+    const scale = Math.min(window.devicePixelRatio || 1, 2) * 0.5;
+    cv.width = Math.max(1, Math.floor(window.innerWidth * scale));
+    cv.height = Math.max(1, Math.floor(window.innerHeight * scale));
+    gl.viewport(0, 0, cv.width, cv.height);
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const t0 = performance.now();
+  function frame(now) {
+    mx += (tx - mx) * 0.04;
+    my += (ty - my) * 0.04;
+    const targetDark = state.theme === 'dark' ? 1 : 0;
+    darkVal += (targetDark - darkVal) * 0.08;
+    pulse = Math.max(0, pulse - 0.016);
+
+    gl.uniform1f(uT, (now - t0) * 0.001);
+    gl.uniform1f(uDark, darkVal);
+    gl.uniform1f(uPulse, pulse);
+    gl.uniform2f(uRes, cv.width, cv.height);
+    gl.uniform2f(uMouse, mx, my);
+    gl.drawArrays(gl.TRIANGLES, 0, 6);
+    if (!reduced) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
 function startApp() {
   try { if (localStorage.getItem('atrium-theme') === 'dark') state.theme = 'dark'; } catch {}
+  initAmbientBg();
   bindEvents();
   load();
   setInterval(load, 60000);
