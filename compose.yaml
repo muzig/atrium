@@ -8,4 +8,4 @@ services:
     ports:
       - "127.0.0.1:${HOME_PORT:-4183}:80"
     volumes:
-      - ./var:/data:ro
+      - ${DATA_DIR:-./var}:/data:ro
