@@ -3,1286 +3,792 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="dark light">
 <title>Atrium</title>
-<meta name="description" content="Atrium — personal digital atrium and Metro-style start page for your focus, life domains, Tailscale devices, and self-hosted services.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect x='1' y='1' width='10' height='10' fill='%230050ef'/><rect x='13' y='1' width='10' height='10' fill='%23008a00'/><rect x='1' y='13' width='10' height='10' fill='%23d80073'/><rect x='13' y='13' width='10' height='10' fill='%23c25100'/></svg>">
+<meta name="description" content="Atrium — Private start page for your Tailscale network and self-hosted services.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect x='2' y='2' width='20' height='20' rx='6' fill='%235FA68B'/><circle cx='12' cy='12' r='5' fill='%23FFFDF8'/></svg>">
 <style>
-  /* 字体随页面自带（OFL，见 fonts/OFL.txt），不向外部请求 */
-  @font-face { font-family: "Noto Sans"; font-weight: 300; font-display: swap; src: url(fonts/noto-sans-300.woff2) format("woff2");
-               unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-  @font-face { font-family: "Noto Sans"; font-weight: 400; font-display: swap; src: url(fonts/noto-sans-400.woff2) format("woff2");
-               unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-  @font-face { font-family: "Noto Sans"; font-weight: 600; font-display: swap; src: url(fonts/noto-sans-600.woff2) format("woff2");
-               unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-  :root {
-    /* Metro 强调色：均取白字 ≥4.5:1 的色值 */
-    --cobalt: #0050ef; --emerald: #008a00; --crimson: #a20025; --teal: #00827f;
-    --magenta: #d80073; --orange: #c25100; --indigo: #6a00ff; --brown: #825a2c;
-    --mauve: #76608a; --violet: #9a00e6; --olive: #5a7052; --steel: #56687a;
-    --accent: var(--cobalt);   /* 所有磁贴的统一主题色，services.json 的 accent 可改 */
-
-    /* 电脑和手机同一套 Windows Phone 8.1 开始屏幕：黑底白字 */
-    --bg: #000;
-    --fg: #fff;
-    --fg-2: oklch(0.7 0 0);
-    --on-tile: oklch(0.99 0 0);
-    --font: "Segoe UI", "Segoe UI Variable Text", "Noto Sans", "PingFang SC", "Microsoft YaHei", sans-serif;
-    --g: 6px;                               /* 磁贴间距 */
-    --u: 88px;                              /* 小磁贴边长（电脑）；手机按屏宽算 */
-    --cols: 6;                              /* 窄桌面默认 6 列，宽屏 Auto 在下方扩展 */
-    --metro: cubic-bezier(0.1, 0.9, 0.2, 1);
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+    background: #9DB566 url('assets/diorama-toy.jpg') center / cover no-repeat;
+    color: #22201C;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
   }
-  @media (max-width: 640px) {
-    /* 手机：每行 4 个单位，两块中磁贴并排，与 Windows Phone 一致 */
-    :root { --cols: 4; --u: calc((100vw - 2 * max(16px, env(safe-area-inset-left)) - 3 * var(--g)) / 4); }
-  }
-
-  * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; }
-  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.35 var(--font);
-         -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
   a { color: inherit; text-decoration: none; }
   button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
-  a, button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-  :focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 
-  .wrap { max-width: calc(var(--cols) * var(--u) + (var(--cols) - 1) * var(--g) + 32px); margin: 0 auto;
-          padding: max(env(safe-area-inset-top), 10px) max(16px, env(safe-area-inset-right)) 48px max(16px, env(safe-area-inset-left)); }
+  #gl-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; touch-action: none; }
 
-  /* 状态栏 */
-  .tray { display: flex; justify-content: space-between; font-size: 12px; color: var(--fg-2); padding: 4px 0; }
-  .tray b { font-weight: 600; color: var(--fg); }
-  .tray-r { display: flex; align-items: center; gap: 14px; }
-  @media (hover: hover) { #device:hover { color: var(--fg); } }
-  #device { display: none; font: inherit; font-size: 12px; color: var(--fg-2); background: transparent; border: 0; padding: 2px 0; cursor: pointer; }
-  #device option { background: #000; color: #fff; }
-
-  .grid { display: grid; grid-template-columns: repeat(var(--cols), var(--u)); grid-auto-rows: var(--u);
-          gap: var(--g); grid-auto-flow: row dense; }
-
-  /* 磁贴 */
-  .tile { position: relative; overflow: hidden; background: var(--c, var(--cobalt)); color: var(--on-tile);
-          transition: transform .18s var(--metro), filter .15s; will-change: transform; }
-  .tile.s { grid-column: span 1; grid-row: span 1; }
-  .tile.m { grid-column: span 2; grid-row: span 2; }
-  .tile.w { grid-column: span 4; grid-row: span 2; }
-  @media (hover: hover) { a.tile:hover, button.tile:hover { filter: brightness(1.12); } }
-  .tile.sel { box-shadow: inset 0 0 0 3px var(--on-tile); }
-  .tile.dim { filter: saturate(.2) brightness(.75); }
-  .tile[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--on-tile); }
-
-  /* 正反两面：动态磁贴向上滑出背面 */
-  .faces { position: absolute; inset: 0; transition: transform .75s var(--metro); }
-  .tile.peek .faces { transform: translateY(-100%); }
-  .face { position: absolute; left: 0; right: 0; height: 100%; }
-  .face.back { top: 100%; padding: 10px 12px 28px; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; }
-  .face.back p { margin: 0; font-size: 14px; line-height: 1.35; }
-  .face.back span { font-size: 12px; opacity: .85; }
-  .face.back.live { gap: 2px; }
-  .face.back.live p { font: 300 calc(var(--u) * 0.42)/1.05 var(--font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-  .glyph { position: absolute; inset: 0; display: grid; place-items: center; padding-bottom: 8%; }
-  .glyph svg { width: 38%; height: 38%; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-  .tile.s .glyph svg { width: 46%; height: 46%; }
-  .tile.w .glyph svg { width: 19%; height: 38%; }
-  .glyph .ch { font: 300 calc(var(--u) * 0.6)/1 var(--font); }
-  .tile.s .glyph .ch { font-size: calc(var(--u) * 0.42); }
-
-  .lbl { position: absolute; left: 8px; right: 34px; bottom: 6px; font-size: 13px; line-height: 1.2;
-         white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .tile.s .lbl { font-size: 10.5px; left: 5px; right: 5px; bottom: 4px; }
-  .badge { position: absolute; right: 8px; bottom: 6px; font-size: 13px; font-weight: 600; }
-  .tile.s .badge { top: 4px; right: 6px; bottom: auto; font-size: 11px; }
-  .flag { position: absolute; top: 6px; right: 8px; font-size: 11px; font-weight: 600; padding: 1px 5px;
-          background: oklch(0 0 0 / 0.35); }
-  .flag.warn { background: var(--orange); }
-  .flag.error { background: var(--crimson); }
-  .glyph img { width: 38%; height: 38%; object-fit: contain; }
-  .tile.s .glyph img { width: 46%; height: 46%; }
-  .tile.w .glyph img { width: 19%; height: 38%; }
-
-  .mark-summary { position: absolute; inset: 12px 12px 30px; display: flex; flex-direction: column; justify-content: center; gap: 8px; }
-  .mark-summary p { margin: 0; font: 300 22px/1.15 var(--font); }
-  .mark-summary span { font-size: 12px; line-height: 1.3; }
-
-  /* 总览宽磁贴 */
-  .ov { padding: 10px 12px; display: flex; flex-direction: column; }
-  .ov.live { padding: 0; }
-  /* 动态总览：几页内容竖排，定时向上翻一页 */
-  .ov .pg { padding: 10px 12px; display: flex; flex-direction: column; }
-  .ov .big { font: 300 calc(var(--u) * 0.36)/1.1 var(--font); }
-  .ov ul { list-style: none; margin: auto 0 18px; padding: 0; font-size: 13px; }
-  .ov li { display: flex; justify-content: space-between; gap: 12px; }
-  .ov li span { opacity: .8; white-space: nowrap; }
-  .ov .num { font: 300 calc(var(--u) * 0.95)/1 var(--font); margin-top: auto; }
-  .ov .num small { font-size: 15px; margin-left: 6px; font-weight: 400; }
-  .ov .sub { font-size: 13px; opacity: .9; margin-bottom: 18px; }
-  .ov .stale { background: oklch(0 0 0 / 0.3); padding: 1px 6px; }
-  .ov dl { margin: auto 0 18px; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 13px; }
-  .ov dt { opacity: .8; }
-  .ov dd { margin: 0; overflow-wrap: anywhere; }
-  .ov .copy { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: oklch(1 0 0 / 0.5); text-align: left; }
-  .ov .dev-name { font: 300 calc(var(--u) * 0.5)/1.1 var(--font); }
-
-  .note { color: var(--fg-2); font-size: 14px; max-width: 420px; }
-  .note strong { display: block; font: 300 26px var(--font); color: var(--fg); margin-bottom: 6px; }
-  .note button { margin-top: 14px; background: var(--cobalt); color: var(--on-tile); padding: 8px 18px; }
-  .skel { background: oklch(0.5 0 0 / 0.15); animation: pulse 1.2s ease-in-out infinite alternate; }
-  @keyframes pulse { to { opacity: .4; } }
-
-  footer { margin-top: 40px; font-size: 12px; color: var(--fg-2); }
-  kbd { font: inherit; font-weight: 600; color: var(--fg); }
-
-  .toast { position: fixed; left: 0; right: 0; top: 0; padding: max(env(safe-area-inset-top), 10px) 20px 10px;
-           background: var(--cobalt); color: var(--on-tile); font-size: 14px;
-           transform: translateY(-100%); transition: transform .35s var(--metro); }
-  .toast.show { transform: none; }
-
-  /* 右下角：设置齿轮 + 进入全部服务的箭头，和 WP 开始屏幕的圆按钮同一套 */
-  .appbar { display: flex; justify-content: flex-end; gap: 12px; margin: 24px 0 0; }
-  .round { display: grid; place-items: center; width: 44px; height: 44px; flex: none;
-           border: 2px solid var(--fg); border-radius: 50%; }
-  .round svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2;
-               stroke-linecap: round; stroke-linejoin: round; }
-  .apps { display: block; position: fixed; inset: 0; z-index: 3; background: var(--bg); overflow-y: auto;
-          padding: 0 max(16px, calc(50% - 380px)) 48px; transform: translateX(100%); visibility: hidden; touch-action: pan-y;
-          transition: transform .45s var(--metro), visibility 0s .45s; }
-  .apps.open { transform: none; visibility: visible; transition: transform .45s var(--metro); }
-  .apps-top { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 14px; margin: 0 -16px;
-              padding: max(env(safe-area-inset-top), 12px) 16px 10px; background: var(--bg); font: 600 13px/1 var(--font);
-              letter-spacing: .06em; text-transform: uppercase; }
-  .apps-top button { display: grid; place-items: center; width: 40px; height: 40px; border: 2px solid var(--fg); border-radius: 50%; }
-  .apps-top svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; }
-  .apps h3 { width: 48px; height: 48px; margin: 18px 0 8px; display: flex; align-items: flex-end; padding: 0 0 3px 5px;
-             border: 2px solid var(--accent); color: var(--fg); font: 300 30px/1 var(--font); }
-  .apps a { display: flex; align-items: center; gap: 12px; padding: 4px 0; font: 300 20px/1.2 var(--font); }
-  .apps a > span:first-child { flex: none; width: 48px; height: 48px; display: grid; place-items: center; background: var(--accent); }
-  .apps a svg { width: 26px; height: 26px; fill: none; stroke: #fff; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-  .apps a .ch { font: 300 26px/1 var(--font); color: #fff; }
-  .apps a small { display: block; font-size: 12px; color: var(--fg-2); }
-
-  .capability-grid { display: grid; grid-template-columns: repeat(var(--cols), var(--u)); gap: 22px var(--g); grid-auto-flow: row dense; }
-  .capability-group { --span: var(--compact-span); grid-column: span var(--span); min-width: 0; }
-  .capability-name { margin: 0 0 9px; color: var(--fg); font: 300 18px/1.3 var(--font); }
-  .capability-group .grid { --cols: var(--span); }
-  .home-network { margin-top: 20px; padding: 12px 0; color: var(--fg-2); font-size: 13px; }
-  .home-network summary { cursor: pointer; }
-  .home-network summary strong { color: var(--fg); font-weight: 400; margin-right: 12px; }
-  .home-network .grid { margin-top: 14px; }
-
-  .apps details summary { padding: 12px 0 8px; color: var(--fg-2); font-size: 15px; cursor: pointer; }
-  .apps details[open] { padding-bottom: 8px; }
-  .apps-order { display: flex; gap: 24px; padding: 12px 0 4px; }
-  .apps-order button { color: var(--fg-2); font: 300 28px/1.2 var(--font); padding: 4px 0; }
-  .apps-order button[aria-pressed="true"] { color: var(--fg); }
-  .apps.purpose h3 { width: auto; height: auto; border: 0; padding: 0; margin: 28px 0 12px; font-size: 24px; }
-
-  /* ── Windows Phone 8.1 开始屏幕（电脑和手机一致）── */
-  body { background: #000; touch-action: pan-y; }
-  .wrap { padding-top: max(env(safe-area-inset-top), 4px); }
-  .tray { position: sticky; top: 0; z-index: 2; background: #000; margin: 0 -16px; padding: 6px 16px 4px; color: var(--fg); }
-  .tray .sig { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; margin-right: 8px; vertical-align: -1px; }
-  .tray .sig i { width: 3px; background: var(--fg); opacity: .3; }
-  .tray .sig i.on { opacity: 1; }
-  /* 设备一块网格、其余磁贴一块网格，后面的小磁贴不会补进设备行；
-     和 WP 一样所有磁贴用同一个主题色（设备保持灰色） */
-  .groups { display: flex; flex-direction: column; gap: var(--g); margin-top: 12px; }
-  .grid { --c: var(--accent) !important; }
-  .note { grid-column: 1 / -1; grid-row: span 3; }
-  /* 转门动画：磁贴绕屏幕左缘翻入，origin 由脚本按位置设置 */
-  .tile.turn { animation: turnstile .55s var(--metro) backwards; }
-  @keyframes turnstile { from { opacity: 0; transform: perspective(900px) rotateY(-80deg); } }
-
-  /* ── 按什么设备显示：电脑上可选（状态栏的下拉框或 ?device=）。auto 按窗口宽度铺开；
-        phone 模拟一台真手机；duo 模拟 Surface Duo：左屏开始屏幕，右屏是全部服务或打开的服务。
-        phone/duo 里点磁贴在机身屏幕里打开服务（能内嵌的话）。以后加 tablet 等尺寸时在这里加一种 data-layout ── */
-  .device, .screen2 { display: contents; }
-  .viewer { display: none; }
-  .viewer-top { display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: #000; font: 600 13px/1 var(--font);
-                letter-spacing: .06em; text-transform: uppercase; }
-  .viewer-top span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .viewer-top button, .viewer-top a { display: grid; place-items: center; width: 36px; height: 36px; flex: none;
-                                      border: 2px solid var(--fg); border-radius: 50%; }
-  .viewer-top svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; }
-  .viewer-body { flex: 1; min-height: 0; }
-  .viewer-body iframe { width: 100%; height: 100%; border: 0; background: #fff; }
-  /* 不能内嵌时的启动页：像 WP 打开应用时的启动画面 */
-  .splash { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
-            padding: 24px; text-align: center; background: var(--accent); }
-  .splash .glyph { position: static; width: 96px; height: 96px; padding: 0; }
-  .splash .glyph svg { width: 100%; height: 100%; }
-  .splash h2 { margin: 0; font: 300 30px/1.1 var(--font); }
-  .splash p { margin: 0; font-size: 13px; opacity: .85; max-width: 280px; }
-  .splash a { margin-top: 8px; padding: 8px 18px; border: 2px solid #fff; font-weight: 600; }
-
-  @media (min-width: 800px) {
-    body[data-layout="auto"] { --cols: 8; }
-    body[data-layout="auto"] .capability-grid { grid-auto-flow: row; }
-    body[data-layout="auto"] .capability-group { --span: var(--desktop-span); }
+  /* Floating Sunlit Dust Motes */
+  .motes { position: fixed; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
+  .mote {
+    position: absolute; width: 3px; height: 3px; border-radius: 50%;
+    background: rgba(255, 250, 232, 0.72);
+    box-shadow: 0 0 6px rgba(255, 248, 220, 0.8);
+    animation: drift var(--dur, 18s) linear infinite;
+    animation-delay: var(--del, 0s);
   }
-  @media (min-width: 1160px) {
-    body[data-layout="auto"] { --cols: 12; }
-  }
-  @media (min-width: 1540px) {
-    body[data-layout="auto"] { --cols: 16; }
+  @keyframes drift {
+    0%   { transform: translate3d(0, 102vh, 0); opacity: 0; }
+    15%  { opacity: .7; }
+    85%  { opacity: .55; }
+    100% { transform: translate3d(var(--dx, 30px), -4vh, 0); opacity: 0; }
   }
 
-  @media (min-width: 641px) {
-    #device { display: inline-block; }
-    /* 机身：黑色边框、圆角，屏幕内单独滚动 */
-    body[data-layout="phone"], body[data-layout="duo"] { background: #1b1b1d; }
-    body[data-layout="phone"] .device { display: block; position: relative; overflow: hidden;
-      width: calc(4 * 86px + 3 * var(--g) + 32px + 24px); height: min(880px, calc(100vh - 40px)); margin: 20px auto;
-      border: 12px solid #000; border-radius: 44px; box-shadow: 0 0 0 2px #3a3a3c, 0 20px 60px #0008; background: #000; }
-    /* 外框自己不滚动：开始屏幕在 .start 里滚，设置页盖在屏幕上（不跟着滚走） */
-    body[data-layout="phone"] .wrap { --cols: 4; --u: 86px; height: 100%; position: relative; overflow: hidden; padding: 0; }
-    body[data-layout="phone"] .start { position: absolute; inset: 0; overflow-y: auto; scrollbar-width: none;
-                                       padding: max(env(safe-area-inset-top), 4px) 16px 48px; }
-    body[data-layout="phone"] .sheet { position: absolute; }
-    body[data-layout="phone"] .apps { position: absolute; }
-    body[data-layout="phone"] .viewer.open { display: flex; flex-direction: column; position: absolute; inset: 0; z-index: 4; background: #000; }
+  /* Top Floating HUD */
+  .hud-top {
+    position: fixed; top: max(18px, env(safe-area-inset-top)); left: 26px; right: 26px; z-index: 25;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    pointer-events: none;
   }
-  @media (min-width: 960px) {
-    body[data-layout="duo"] .device { display: flex; justify-content: center; gap: 14px; margin: 20px auto;
-      height: min(880px, calc(100vh - 40px)); }
-    body[data-layout="duo"] .wrap, body[data-layout="duo"] .screen2 { flex: none; position: relative; overflow: hidden;
-      width: calc(4 * 96px + 3 * var(--g) + 32px + 24px); height: 100%; margin: 0;
-      border: 12px solid #000; border-radius: 36px; box-shadow: 0 0 0 2px #3a3a3c, 0 20px 60px #0008; background: #000; }
-    body[data-layout="duo"] .wrap { --cols: 4; --u: 96px; max-width: none; overflow: hidden; padding: 0; }
-    body[data-layout="duo"] .start { position: absolute; inset: 0; overflow-y: auto; scrollbar-width: none;
-                                     padding: max(env(safe-area-inset-top), 4px) 16px 48px; }
-    body[data-layout="duo"] .sheet { position: absolute; }
-    body[data-layout="duo"] .screen2 { display: block; }
-    body[data-layout="duo"] .to-apps, body[data-layout="duo"] #to-start { display: none; }
-    body[data-layout="duo"] .apps { position: absolute; inset: 0; transform: none; visibility: visible; transition: none; padding: 0 16px 48px; }
-    body[data-layout="duo"] .viewer.open { display: flex; flex-direction: column; position: absolute; inset: 0; z-index: 4; background: #000; }
+  .hud-l, .hud-r { display: flex; align-items: center; gap: 10px; pointer-events: auto; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 8px 15px; border-radius: 999px;
+    background: rgba(255, 253, 248, 0.84); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.92);
+    box-shadow: 0 8px 24px rgba(26, 30, 20, 0.11);
+  }
+  .brand { font-size: 14px; font-weight: 600; letter-spacing: .24em; text-transform: uppercase; color: #22201C; }
+  .chan-tag {
+    font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+    padding: 2px 6px; border-radius: 999px; background: #E07060; color: #fff;
+  }
+  .back-btn {
+    padding: 8px 14px; border-radius: 999px;
+    background: rgba(255, 253, 248, 0.90); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    box-shadow: 0 8px 24px rgba(26, 30, 20, 0.12);
+    font-size: 12px; font-weight: 500; color: #22201C;
+    opacity: 0; transform: translateX(-8px); pointer-events: none;
+    transition: opacity .24s ease, transform .24s ease, background .15s;
+  }
+  .back-btn.show { opacity: 1; transform: translateX(0); pointer-events: auto; }
+  .back-btn:hover { background: #FFFFFF; }
+
+  .search-pill { width: 210px; padding: 7px 14px; }
+  .search-pill input {
+    border: 0; outline: 0; background: transparent; width: 100%;
+    font: inherit; font-size: 12.5px; color: #22201C;
+  }
+  .search-pill input::placeholder { color: #7C776E; }
+
+  .icon-btn {
+    width: 36px; height: 36px; border-radius: 50%; padding: 0;
+    display: grid; place-items: center; font-size: 13px; font-weight: 600; color: #4A463E;
+    transition: transform .22s ease, background .15s;
+  }
+  .icon-btn:hover { background: #FFFFFF; transform: scale(1.06); }
+
+  /* Projected Interactive Landmark Pins */
+  .pins { position: fixed; inset: 0; z-index: 12; pointer-events: none; overflow: hidden; }
+  .pin {
+    position: absolute; transform: translate(-50%, -100%);
+    pointer-events: auto; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 6px 12px; border-radius: 999px;
+    background: rgba(255, 253, 248, 0.88); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    box-shadow: 0 8px 22px rgba(24, 28, 18, 0.16);
+    font-size: 12px; font-weight: 600; color: #22201C;
+    transition: opacity .28s ease, transform .22s cubic-bezier(.16,1,.3,1), background .18s;
+    white-space: nowrap;
+  }
+  .pin.dim { opacity: 0.28; }
+  .pin:hover, .pin.active {
+    opacity: 1; background: #FFFFFF;
+    transform: translate(-50%, -118%) scale(1.06);
+    box-shadow: 0 14px 30px rgba(24, 28, 18, 0.22);
+  }
+  .pin-dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+  .pin-cnt { font-size: 10px; color: #7C776E; font-weight: 500; }
+
+  /* Click Ripple VFX */
+  .ripple {
+    position: fixed; z-index: 11; pointer-events: none;
+    width: 60px; height: 60px; border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.92);
+    box-shadow: 0 0 18px rgba(255, 248, 220, 0.72);
+    animation: rip .65s cubic-bezier(.16,1,.3,1) forwards;
+  }
+  @keyframes rip {
+    0%   { opacity: .95; transform: translate(-50%, -50%) scale(.35); }
+    100% { opacity: 0;   transform: translate(-50%, -50%) scale(2.8); }
   }
 
-  /* 设置页：竖排列表，点一行进入子页。分区在 settingsSections()，以后加一项即可。
-     电脑上铺满窗口；手机外框和双屏里改成绝对定位，盖住左边那块屏幕（见上面的 media）。 */
-  body:has(#settings.open) { overflow: hidden; }
-  .sheet { position: fixed; inset: 0; z-index: 5; background: #000; color: var(--fg); overflow-y: auto;
-           scrollbar-width: none; overscroll-behavior: contain; transform: translateX(100%); visibility: hidden;
-           transition: transform .45s var(--metro), visibility 0s .45s; }
-  .sheet::-webkit-scrollbar { display: none; }
-  .sheet.open { transform: none; visibility: visible; transition: transform .45s var(--metro); }
-  .sheet-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 14px; background: #000;
-                padding: max(env(safe-area-inset-top), 12px) max(16px, env(safe-area-inset-right), calc(50% - 360px)) 8px max(16px, env(safe-area-inset-left), calc(50% - 360px)); }
-  #set-title { margin: 0; min-width: 0; font: 300 clamp(28px, 7vw, 40px)/1.1 var(--font);
-               white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #settings-body { padding: 6px max(16px, env(safe-area-inset-right), calc(50% - 360px)) max(32px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left), calc(50% - 360px)); }
-  .set-row, .opt { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 64px; text-align: left;
-                   padding: 10px 2px; border-bottom: 1px solid oklch(1 0 0 / 0.12); }
-  .set-ico { flex: none; width: 28px; height: 28px; display: grid; place-items: center; }
-  .set-ico svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-  .set-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-  .set-text b { font: 300 22px/1.2 var(--font); font-weight: 300; }
-  .set-text small { color: var(--fg-2); font-size: 14px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .set-chev { width: 18px; height: 18px; flex: none; fill: none; stroke: var(--fg-2); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  .opt-label { font: 300 24px/1.2 var(--font); }
-  .opt .tick { width: 22px; height: 22px; margin-left: auto; flex: none; visibility: hidden;
-               fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-  .opt[aria-selected="true"] .tick { visibility: visible; }
-  @media (hover: hover) { .set-row:hover, .opt:hover { background: oklch(1 0 0 / 0.05); } }
-  .about-hero { margin: 0; padding: 18px 2px 0; font: 300 clamp(32px, 8vw, 44px)/1.1 var(--font); }
-  .about-demo { margin: 8px 2px 0; color: var(--fg-2); font-size: 14px; }
-  .about-row { padding: 18px 2px; border-bottom: 1px solid oklch(1 0 0 / 0.12); }
-  .about-row .k { font: 600 12px/1 var(--font); letter-spacing: .06em; text-transform: uppercase; color: var(--fg-2); }
-  .about-row .v { font: 300 24px/1.25 var(--font); margin-top: 6px; overflow-wrap: anywhere; }
-  .chan { font-weight: 700; color: #000; background: var(--orange); padding: 0 6px; margin-right: 8px; letter-spacing: .04em; }
-  .diag-list { list-style: none; margin: 8px 0 0; padding: 0; font-size: 14px; }
-  .diag-list li { padding: 8px 0; border-top: 1px solid oklch(1 0 0 / 0.08); overflow-wrap: anywhere; }
-  .diag-list li:first-child { border-top: 0; }
-  .diag-list small { display: block; color: var(--fg-2); font-size: 13px; margin-top: 2px; }
-  .diag-list .bad { color: var(--orange); }
-  .about-row a { text-decoration: underline; text-underline-offset: 3px; }
-  #settings-body.in { animation: sheet-in .28s var(--metro); }
-  @keyframes sheet-in { from { opacity: 0; transform: translateX(12px); } }
+  /* Service Drawer */
+  .drawer {
+    position: fixed; right: 26px; bottom: 26px; z-index: 30;
+    width: 344px; max-height: min(68vh, 520px);
+    display: flex; flex-direction: column;
+    padding: 18px 20px; border-radius: 22px;
+    background: rgba(255, 253, 248, 0.92); backdrop-filter: blur(28px); -webkit-backdrop-filter: blur(28px);
+    border: 1px solid rgba(255, 255, 255, 0.96);
+    box-shadow: 0 24px 64px rgba(20, 24, 16, 0.22);
+    opacity: 0; transform: translateY(20px) scale(.97); pointer-events: none;
+    transition: opacity .32s cubic-bezier(.16,1,.3,1), transform .32s cubic-bezier(.16,1,.3,1);
+  }
+  .drawer.open { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+  .dr-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding-bottom: 12px; border-bottom: 1px solid rgba(34, 32, 28, 0.08); margin-bottom: 8px;
+    flex: none;
+  }
+  .dr-title { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; }
+  .dr-nav { display: flex; align-items: center; gap: 6px; }
+  .dr-step {
+    width: 26px; height: 26px; border-radius: 50%;
+    border: 1px solid rgba(34, 32, 28, 0.14); font-size: 12px; color: #524E46;
+    display: grid; place-items: center; transition: background .15s;
+  }
+  .dr-step:hover { background: rgba(34, 32, 28, 0.08); color: #111; }
+  .dr-list { overflow-y: auto; display: flex; flex-direction: column; gap: 2px; padding-right: 2px; }
+  .dr-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 9px 10px; border-radius: 10px; font-size: 13.5px; text-align: left; width: 100%;
+    transition: background .15s, transform .15s;
+  }
+  .dr-item:hover { background: rgba(34, 32, 28, 0.06); transform: translateX(2px); }
+  .dr-main { min-width: 0; flex: 1; }
+  .dr-name { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dr-note { font-size: 11px; color: #7C776E; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dr-right { font-size: 11px; color: #7C776E; white-space: nowrap; display: flex; align-items: center; gap: 6px; }
+  .status-dot { width: 6px; height: 6px; border-radius: 50%; background: #3E9E68; flex: none; }
+  .status-dot.off { background: #B8B2A6; }
+  .dr-empty { padding: 14px 2px; font-size: 13px; color: #7C776E; }
 
-  .brand { margin: 14px 0 0; font: 600 12px/1 var(--font); letter-spacing: .16em; text-transform: uppercase; color: var(--fg); }
-  .brand + #blueprint { margin-top: 10px; }
-  #blueprint { margin: 28px 0 0; overflow-wrap: anywhere; }
-  .current-focus h2 { color: var(--fg-2); font: 400 13px/1.5 var(--font); margin: 0 0 6px; }
-  .current-focus p { font: 300 clamp(26px, 3vw, 44px)/1.15 var(--font); margin: 0 0 20px; }
-  .domains { display: flex; flex-wrap: wrap; gap: 0 18px; border-bottom: 1px solid #333; }
-  .domains button { padding: 8px 0; border-bottom: 3px solid transparent; color: var(--fg-2); }
-  .domains button[aria-pressed="true"] { border-color: var(--accent); color: var(--fg); }
-  .domains button:hover { color: var(--fg); }
-  .domain-empty { color: var(--fg-2); margin: 8px 0 16px; }
-  .turning-points { margin: 16px 0; overflow-wrap: anywhere; }
-  .turning-points summary { cursor: pointer; padding: 6px 0; }
-  .turning-points ol { padding: 0 0 0 14px; border-left: 1px solid #444; list-style: none; }
-  .turning-points li { margin: 12px 0; }
-  .turning-points time { color: var(--fg-2); margin-right: 8px; }
+  .hud-foot {
+    position: fixed; left: 26px; bottom: 22px; z-index: 20;
+    padding: 6px 13px; border-radius: 999px;
+    background: rgba(255, 253, 248, 0.72); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    font-size: 10.5px; letter-spacing: .08em; color: #4A463E; pointer-events: none;
+  }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 28px; z-index: 60;
+    transform: translate(-50%, 16px); opacity: 0; pointer-events: none;
+    padding: 9px 16px; border-radius: 999px;
+    background: #22201C; color: #FFFDF8; font-size: 12.5px;
+    transition: opacity .2s ease, transform .2s ease;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (max-width: 680px) {
+    .hud-top { left: 14px; right: 14px; top: max(14px, env(safe-area-inset-top)); }
+    .pill { padding: 6px 12px; }
+    .brand { font-size: 12px; letter-spacing: .2em; }
+    .search-pill { width: 138px; padding: 6px 11px; }
+    .icon-btn { width: 32px; height: 32px; font-size: 12px; }
+    .pin { padding: 5px 10px; font-size: 11px; }
+    .drawer {
+      left: 14px; right: 14px; bottom: max(14px, env(safe-area-inset-bottom)); width: auto;
+      max-height: 52vh; padding: 16px 16px; border-radius: 20px;
+    }
+    .hud-foot { display: none; }
+  }
   @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .motes, .ripple { display: none; }
   }
 </style>
 </head>
 <body>
-<div class="device">
-<div class="wrap">
-  <div class="start" id="start">
-    <div class="tray"><span id="tray-l"></span><span class="tray-r"><select id="device"><option value="auto"></option><option value="phone"></option><option value="duo"></option></select><b id="clock"></b></span></div>
-    <header class="brand" id="brand" hidden></header>
-    <section id="blueprint" hidden></section>
-    <main id="main" class="groups" aria-busy="true">
-      <div class="group"><div class="grid"><div class="tile w skel"></div><div class="tile m skel"></div></div></div>
-    </main>
-    <details id="turning-points" class="turning-points" hidden></details>
-    <div class="appbar">
-      <button type="button" class="round" id="to-settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1.09-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
-      <button type="button" class="round to-apps" id="to-apps"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>
-    </div>
+
+<canvas id="gl-canvas"></canvas>
+<div class="motes" id="motes" aria-hidden="true"></div>
+<div class="pins" id="pins"></div>
+
+<header class="hud-top">
+  <div class="hud-l">
+    <div class="pill"><span class="brand" id="brand">Atrium</span><span class="chan-tag" id="chan-tag" hidden></span></div>
+    <button type="button" class="back-btn" id="back-btn"></button>
   </div>
-  <section id="settings" class="sheet" aria-hidden="true">
-    <div class="sheet-head">
-      <button type="button" class="round" id="set-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6"/></svg></button>
-      <h2 id="set-title"></h2>
-    </div>
-    <div id="settings-body"></div>
-  </section>
-</div>
-<div class="screen2">
-<nav class="apps" id="apps">
-  <div class="apps-top"><button id="to-start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6"/></svg></button><span id="apps-title"></span></div>
-  <div id="apps-order" class="apps-order"></div>
-  <div id="apps-list"></div>
-</nav>
-<section class="viewer" id="viewer">
-  <div class="viewer-top">
-    <button id="viewer-close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6"/></svg></button>
-    <span id="viewer-title"></span>
-    <a id="viewer-ext" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></svg></a>
+  <div class="hud-r mono">
+    <label class="pill search-pill"><input id="q" type="search" autocomplete="off"></label>
+    <button type="button" class="pill icon-btn" id="lang-btn" title="Language"></button>
+    <button type="button" class="pill icon-btn" id="mood-btn" title="Morning / Dusk">☀</button>
   </div>
-  <div class="viewer-body" id="viewer-body"></div>
-</section>
-</div>
-</div>
+</header>
+
+<aside class="drawer" id="drawer" aria-live="polite"></aside>
+<div class="hud-foot mono" id="hud-foot"></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
-// 访问 /home 时补上结尾斜杠，保证相对路径 data.json 正确解析
-if (!location.pathname.endsWith('/') && !location.pathname.endsWith('.html')) {
+if (typeof location !== 'undefined' && !location.pathname.endsWith('/') && !location.pathname.endsWith('.html')) {
   location.replace(location.pathname + '/' + location.search + location.hash);
 }
 
+const I18N = {
+  zh: {
+    back: '← 全景',
+    search: '/ 搜索服务或设备…',
+    preview: '测试版',
+    empty: '暂无匹配项',
+    copied: ip => `已复制 ${ip}`,
+    foot: (net, on, total, count) => `${net} · ${on}/${total} 在线 · ${count} 项入口`,
+    online: '在线',
+    offline: '离线',
+    names: { daily: '日常', markets: '市场', library: '书房', home: '生活', systems: '工程', nodes: '设备' },
+  },
+  en: {
+    back: '← Overview',
+    search: '/ Search services or nodes…',
+    preview: 'PREVIEW',
+    empty: 'No matching entries',
+    copied: ip => `Copied ${ip}`,
+    foot: (net, on, total, count) => `${net} · ${on}/${total} online · ${count} entries`,
+    online: 'online',
+    offline: 'offline',
+    names: { daily: 'Daily', markets: 'Markets', library: 'Library', home: 'Home', systems: 'Systems', nodes: 'Nodes' },
+  },
+};
+
+const BUILDINGS = [
+  { id: 'daily',   color: '#E07060', u: 0.325, v: 0.25, pinDy: -0.10 },
+  { id: 'markets', color: '#5FA68B', u: 0.495, v: 0.27, pinDy: -0.10 },
+  { id: 'library', color: '#A37243', u: 0.685, v: 0.31, pinDy: -0.11 },
+  { id: 'home',    color: '#5E9B70', u: 0.235, v: 0.51, pinDy: -0.11 },
+  { id: 'systems', color: '#63768C', u: 0.435, v: 0.67, pinDy: -0.10 },
+  { id: 'nodes',   color: '#E0A82E', u: 0.775, v: 0.54, pinDy: -0.11 },
+];
+
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function classifyEntry(item, kind) {
+  const explicit = String(item.building || item.category || '').toLowerCase();
+  if (BUILDINGS.some(b => b.id === explicit)) return explicit;
+  const hay = [
+    item.name, item.note, item.description, item.group,
+    ...(Array.isArray(item.tags) ? item.tags : []),
+    ...(Array.isArray(item.domains) ? item.domains : []),
+  ].filter(Boolean).join(' ').toLowerCase();
+
+  if (/finance|market|stock|crypto|ballast|polywatch|ledger|asset|capital|投资|理财|财报|复盘|资产|股票/.test(hay)) return 'markets';
+  if (/daily|tempo|tesla|mobility|calendar|todo|schedule|lexicon|resume|weather|日常|日程|出行|待办/.test(hay)) return 'daily';
+  if (/immich|photo|cloudreve|minio|jellyfin|navidrome|music|media|homeassist|相册|影音|网盘|生活|家庭/.test(hay)) return 'home';
+  if (/gitea|git|gist|grafana|1panel|proxy|docker|harbor|harness|infra|dev|server|panel|portainer|tailscale|运维|系统|工程|代码/.test(hay)) return 'systems';
+  if (kind === 'bookmark' || /learn|word|atlas|book|doc|note|feed|creative|studio|jarvis|read|知识|研习|书房|文档|笔记|学习/.test(hay)) return 'library';
+  return 'systems';
+}
+
+function buildBuckets(data) {
+  const map = Object.fromEntries(BUILDINGS.map(b => [b.id, []]));
+  const selfName = (data.devices || []).find(d => d.self)?.name || '';
+
+  for (const s of data.services || []) {
+    if (!s.url) continue;
+    // Skip redundant bare root self-link pointing to Atrium itself
+    if (s.name === selfName && /ts\.net\/?$/.test(s.url)) continue;
+    const liveLine = Array.isArray(s.live) ? s.live.join(' · ') : (s.live || '');
+    const id = classifyEntry(s, 'service');
+    map[id].push({
+      kind: 'link',
+      name: s.name,
+      url: s.url,
+      sub: liveLine || s.note || s.device || '',
+      up: s.up !== false,
+      domain: id,
+    });
+  }
+
+  for (const a of data.apps || []) {
+    if (!a.url) continue;
+    const id = classifyEntry(a, 'app');
+    map[id].push({
+      kind: 'link',
+      name: a.name || a.id,
+      url: a.url,
+      sub: a.description || (a.version ? `v${a.version}` : ''),
+      up: true,
+      domain: id,
+    });
+  }
+
+  for (const bm of data.bookmarks || []) {
+    if (!bm.url) continue;
+    const id = classifyEntry(bm, 'bookmark');
+    map[id].push({
+      kind: 'link',
+      name: bm.name,
+      url: bm.url,
+      sub: bm.note || bm.group || '',
+      up: true,
+      domain: id,
+    });
+  }
+
+  const devices = [...(data.devices || [])].sort((a, b) => Number(Boolean(b.online)) - Number(Boolean(a.online)));
+  for (const d of devices) {
+    map.nodes.push({
+      kind: 'device',
+      name: d.hostname || d.name,
+      ip: d.ip || '',
+      dns: d.dns || '',
+      sub: [d.os, d.ip].filter(Boolean).join(' · '),
+      up: Boolean(d.online),
+      domain: 'nodes',
+    });
+  }
+  return map;
+}
+
+const state = {
+  data: null,
+  buckets: Object.fromEntries(BUILDINGS.map(b => [b.id, []])),
+  lang: 'zh',
+  mood: 'morning',
+  focusedIdx: -1,
+  query: '',
+};
+
 const $ = id => document.getElementById(id);
 
-// ── 界面文案：?lang= > 设置里的选择（存在本浏览器）> data.json 的 lang > 英文 ──
-const I18N = {
-  en: {
-    offline: 'Offline', unreachable: 'Unreachable', online: 'Online',
-    collapse: 'Hide', justNow: 'just now', min: m => `${m} min ago`, hr: h => `${h} h ago`, day: d => `${d} d ago`,
-    lastSeen: t => `, last seen ${t}`, onlineOf: n => `/ ${n} online`, scanned: t => `Scanned ${t}`,
-    stale: t => `No new data for ${t.replace(' ago', '')}`, back: '‹ Press Esc or tap the device again',
-    deviceDetail: 'Device details', overview: 'Device overview', nServices: n => `${n} service${n > 1 ? 's' : ''}`, self: 'this device',
-    showOffline: n => `Show ${n} offline device${n > 1 ? 's' : ''}`, hideOffline: 'Hide offline devices',
-    noSvc: '<strong>No services on this device</strong>Add some in services.json; they show up after the next scan.',
-    copied: v => `Copied ${v}`, sep: ', ',
-    loadFail: '<strong>Can’t load the service list</strong>data.json failed to load: the scan may not have run yet, or the network is down.',
-    retry: 'Reload', demo: 'Demo · fake tailnet',
-    network: 'Devices & network',
-    byPurpose: 'purpose', byName: 'name',
-    moreTools: n => `Supporting entries (${n})`,
-    purposeNames: { overview: 'Overview', learn: 'Learning', work: 'Work', assets: 'Assets', create: 'Create', life: 'Life', infra: 'System', other: 'Other' },
-    allApps: 'All services', backToStart: 'Back to Start', device: 'Show as', devices_: { auto: 'Auto', phone: 'Phone', duo: 'Dual screen' },
-    openTab: 'Open in a new tab', noFrame: 'This service doesn’t allow being shown inside another page.',
-    mixed: 'This http service can’t be shown inside an https page. Open the home page at its http address to see it here.',
-    settings: 'Settings', settingsLang: 'Language', settingsDisplay: 'Display', settingsAbout: 'About',
-    aboutTailnet: 'tailnet',
-    allOnline: n => `All ${n} devices online`, more: n => `+${n} more`,
-    svcUnit: 'services', nDown: n => `${n} unreachable`, allUp: 'All reachable',
-    updated: t => `Updated ${t}`, appStatus: { warn: 'Warning', error: 'Error' }, staleApp: 'Out of date',
-    settingsDiag: 'Diagnostics', channels: { stable: 'Stable', preview: 'Preview' }, previewMark: 'PREVIEW',
-    dChannel: 'Channel', dCommit: 'Version', dScan: 'Last scan', dTook: ms => `took ${(ms / 1000).toFixed(1)} s`,
-    dIssues: 'Problems', dNoIssues: 'None', dApps: 'Apps', dNoApps: 'No apps installed', dRaw: 'Raw data.json',
-    dNoTile: 'no tile data', dProbe: 'with port probing',
-  },
-  zh: {
-    offline: '离线', unreachable: '不可达', online: '在线',
-    collapse: '收起', justNow: '刚刚', min: m => `${m} 分钟前`, hr: h => `${h} 小时前`, day: d => `${d} 天前`,
-    lastSeen: t => `，最后出现于 ${t}`, onlineOf: n => `/ ${n} 台在线`, scanned: t => `扫描于 ${t}`,
-    stale: t => `数据已${t.replace('前', '')}未更新`, back: '‹ 按 Esc 或再点一次设备返回',
-    deviceDetail: '设备详情', overview: '设备概况', nServices: n => `${n} 个服务`, self: '本机',
-    showOffline: n => `显示 ${n} 台离线设备`, hideOffline: '收起离线设备',
-    noSvc: '<strong>这台设备上没有服务</strong>在 services.json 里为它添加，下次扫描后出现在这里。',
-    copied: v => `已复制 ${v}`, sep: '，',
-    loadFail: '<strong>暂时读不到服务列表</strong>data.json 加载失败：可能是扫描任务还没跑过，或网络中断。',
-    retry: '重新加载', demo: '演示 · 虚构数据',
-    network: '设备与网络',
-    byPurpose: '用途', byName: '名称',
-    moreTools: n => `辅助入口（${n}）`,
-    purposeNames: { overview: '总览', learn: '学习', work: '工作', assets: '资产', create: '创作', life: '生活', infra: '系统', other: '其他' },
-    allApps: '全部服务', backToStart: '返回开始屏幕', device: '显示为', devices_: { auto: '自动', phone: '手机', duo: '双屏' },
-    openTab: '在新标签页打开', noFrame: '这个服务不允许在别的页面里显示。',
-    mixed: '这是 http 服务，https 页面里无法显示。用主页的 http 地址打开就能在这里看到。',
-    settings: '设置', settingsLang: '语言', settingsDisplay: '显示', settingsAbout: '关于',
-    aboutTailnet: 'tailnet',
-    allOnline: n => `${n} 台设备全部在线`, more: n => `还有 ${n} 台`,
-    svcUnit: '个服务', nDown: n => `${n} 个不可达`, allUp: '全部可达',
-    updated: t => `更新于 ${t}`, appStatus: { warn: '注意', error: '出错' }, staleApp: '数据过期',
-    settingsDiag: '诊断', channels: { stable: '正式', preview: '测试' }, previewMark: '测试版',
-    dChannel: '通道', dCommit: '版本', dScan: '最近扫描', dTook: ms => `耗时 ${(ms / 1000).toFixed(1)} 秒`,
-    dIssues: '问题', dNoIssues: '没有', dApps: '应用', dNoApps: '没有安装应用', dRaw: '原始 data.json',
-    dNoTile: '没有磁贴数据', dProbe: '含端口探测',
-  },
+function initLang(dataLang) {
+  const qs = new URLSearchParams(location.search).get('lang');
+  const saved = (() => { try { return localStorage.getItem('atrium-lang'); } catch { return null; } })();
+  const pick = qs || saved || dataLang || (navigator.language && navigator.language.startsWith('zh') ? 'zh' : 'en');
+  state.lang = pick === 'en' ? 'en' : 'zh';
+}
+
+function T() { return I18N[state.lang] || I18N.zh; }
+
+function showToast(msg) {
+  const el = $('toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.remove('show'), 1800);
+}
+
+// ── Camera & 2.5D Coordinate Mapping ──
+const cam = {
+  cx: 0.5, cy: 0.5, tx: 0.5, ty: 0.5,
+  zoom: 1.0, tzoom: 1.0,
+  focus: 0.0, tfocus: 0.0,
+  dusk: 0.0, tdusk: 0.0,
+  mx: 0.0, my: 0.0, tmx: 0.0, tmy: 0.0,
 };
-const pickLang = pref => /^zh/i.test(pref || '') ? 'zh' : pref ? 'en' : null;
-let T;
-let lang = 'en';
-function applyLang(code) {
-  lang = code === 'zh' ? 'zh' : 'en';
-  T = I18N[lang];
-  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
-  $('to-apps').setAttribute('aria-label', T.allApps);
-  $('to-settings').setAttribute('aria-label', T.settings);
-  $('device').setAttribute('aria-label', T.device);
-  $('device').title = T.device;
-  for (const o of $('device').options) o.textContent = T.devices_[o.value];
-  $('apps').setAttribute('aria-label', T.allApps);
-  $('apps-title').textContent = T.allApps;
-  $('to-start').setAttribute('aria-label', T.backToStart);
-  $('set-back').setAttribute('aria-label', T.backToStart);
-  $('settings').setAttribute('aria-label', T.settings);
-  $('viewer-close').setAttribute('aria-label', T.backToStart);
-  $('viewer-ext').setAttribute('aria-label', T.openTab);
-}
-function setLang(dataLang) {
-  let saved = null;
-  try { saved = localStorage.getItem('tsh-lang'); } catch {}
-  applyLang(pickLang(new URLSearchParams(location.search).get('lang')) || pickLang(saved) || pickLang(dataLang) || 'en');
-}
-setLang();
-// 按什么设备显示：?device= > 本浏览器记住的选择 > auto；窄屏上 CSS 不生效，始终是手机
-const DEVICES = ['auto', 'phone', 'duo'];
-function setDevice(name) {
-  document.body.dataset.layout = name;
-  $('device').value = name;
-}
-{
-  let saved = null;
-  try { saved = localStorage.getItem('tsh-device'); } catch {}
-  const asked = new URLSearchParams(location.search).get('device');
-  setDevice(DEVICES.includes(asked) ? asked : DEVICES.includes(saved) ? saved : 'auto');
-}
-function chooseDevice(name) {
-  if (!DEVICES.includes(name) || name === document.body.dataset.layout) return;
-  try { localStorage.setItem('tsh-device', name); } catch {}
-  const url = new URL(location.href);
-  if (url.searchParams.has('device')) { url.searchParams.delete('device'); history.replaceState(history.state, '', url); }
-  setDevice(name);
-  closeViewer();
-  if (state.data) turnstile($('main'));
-  if ($('settings').classList.contains('open')) renderSettings();
-}
-$('device').addEventListener('change', e => chooseDevice(e.target.value));
 
-function chooseLang(next) {
-  if (next !== 'en' && next !== 'zh') return;
-  try { localStorage.setItem('tsh-lang', next); } catch {}
-  // 地址栏里的 ?lang= 优先级更高，切换后去掉，否则切不过去
-  const url = new URL(location.href);
-  const hadQuery = url.searchParams.has('lang');
-  if (hadQuery) { url.searchParams.delete('lang'); history.replaceState(history.state, '', url); }
-  if (next === lang && !hadQuery) return;
-  applyLang(next);
-  if (state.data) { state.animate = false; render(); }
-  if ($('settings').classList.contains('open')) renderSettings();
+function imageToScreen(u, v) {
+  const w = window.innerWidth || 1280, h = window.innerHeight || 860;
+  const aspect = w / h, imgAspect = 16 / 9;
+  let sx = (u - cam.cx) * cam.zoom;
+  let sy = (v - cam.cy) * cam.zoom;
+  if (aspect > imgAspect) sy /= (imgAspect / aspect);
+  else sx /= (aspect / imgAspect);
+  return { x: (sx + 0.5) * w, y: (sy + 0.5) * h };
 }
 
-// 设置页的分区。以后加选项：往这个数组里加一项 { id, title, value, icon, body } 即可。
-const TICK = '<svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"/></svg>';
-const CHEV = '<svg class="set-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
-function optionList(kind, label, items, current) {
-  return `<div role="listbox" aria-label="${esc(label)}">${items.map(([id, name]) =>
-    `<button type="button" class="opt" role="option" data-set="${kind}" data-value="${esc(id)}" aria-selected="${id === current}">
-      <span class="opt-label">${esc(name)}</span>${TICK}</button>`).join('')}</div>`;
-}
-function settingsSections() {
-  const d = state.data;
-  const about = d
-    ? `<h2 class="about-hero">${esc(d.title || '')}</h2>${d.demo ? `<p class="about-demo">${esc(T.demo)}</p>` : ''}
-       <div class="about-row"><div class="k">${esc(T.aboutTailnet)}</div><div class="v">${esc(d.tailnet || '')}</div></div>`
-    : '';
-  return [
-    { id: 'language', title: T.settingsLang, value: lang === 'zh' ? '中文' : 'English', icon: 'globe',
-      body: optionList('lang', T.settingsLang, [['en', 'English'], ['zh', '中文']], lang) },
-    { id: 'display', title: T.settingsDisplay, value: T.devices_[document.body.dataset.layout] || T.devices_.auto, icon: 'screen',
-      body: optionList('device', T.device, DEVICES.map(id => [id, T.devices_[id]]), document.body.dataset.layout) },
-    { id: 'about', title: T.settingsAbout, value: d?.title || '', icon: 'info', body: about },
-    ...(d && diagOn() ? [{ id: 'diagnostics', title: T.settingsDiag, value: diagSummary(d), icon: 'chart', body: diagBody(d) }] : []),
-  ];
+function spawnRipple(u, v) {
+  const pt = imageToScreen(u, v);
+  const el = document.createElement('div');
+  el.className = 'ripple';
+  el.style.left = `${pt.x}px`;
+  el.style.top = `${pt.y}px`;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 680);
 }
 
-// 诊断：测试通道默认显示；正式通道加 ?debug=1 才显示
-const diagOn = () => state.data?.channel === 'preview' || new URLSearchParams(location.search).get('debug') === '1';
-function diagSummary(d) {
-  const n = d.diagnostics?.issues?.length || 0;
-  return `${T.channels[d.channel] || T.channels.stable} · ${n ? T.dIssues + ' ' + n : T.dIssues + ' · ' + T.dNoIssues}`;
-}
-function diagBody(d) {
-  const g = d.diagnostics || {};
-  const row = (k, v) => `<div class="about-row"><div class="k">${esc(k)}</div><div class="v">${v}</div></div>`;
-  const issues = g.issues || [];
-  const apps = d.apps || [];
-  return row(T.dChannel, esc(T.channels[d.channel] || T.channels.stable))
-    + row(T.dCommit, esc(g.commit || '—'))
-    + row(T.dScan, `${esc(ago(d.generated) || '—')}<ul class="diag-list"><li>${esc(d.generated ? new Date(d.generated).toLocaleString() : '')}<small>${
-        [g.duration_ms != null ? T.dTook(g.duration_ms) : '', g.probe ? T.dProbe : ''].filter(Boolean).map(esc).join(' · ')}</small></li></ul>`)
-    + row(`${T.dIssues} (${issues.length})`, issues.length
-        ? `<ul class="diag-list">${issues.map(i => `<li class="bad">${esc(i.source)} · ${esc(i.name)}<small>${esc(i.message)}</small></li>`).join('')}</ul>`
-        : esc(T.dNoIssues))
-    + row(`${T.dApps} (${apps.length})`, apps.length
-        ? `<ul class="diag-list">${apps.map(a => `<li${a.stale || a.status ? ' class="bad"' : ''}>${esc(appName(a))} · ${esc(a.id)}${a.version ? ' v' + esc(a.version) : ''}<small>${
-            [a.updated ? T.updated(ago(a.updated)) : T.dNoTile, a.stale ? T.staleApp : '', T.appStatus[a.status] || '', a.producer || '']
-              .filter(Boolean).map(esc).join(' · ')}</small></li>`).join('')}</ul>`
-        : esc(T.dNoApps))
-    + row('data.json', `<a href="data.json" target="_blank" rel="noopener">${esc(T.dRaw)}</a>`);
-}
-function syncSettings(open) {
-  const el = $('settings');
-  const was = el.classList.contains('open');
-  el.classList.toggle('open', open);
-  el.setAttribute('aria-hidden', open ? 'false' : 'true');
-  $('start').inert = open;
-  if (was && !open) $('to-settings').focus();
-}
-function renderSettings() {
-  const sections = settingsSections();
-  const cur = state.section && sections.find(s => s.id === state.section);
-  if (state.section && !cur) state.section = null;
-  $('set-title').textContent = cur ? cur.title : T.settings;
-  $('set-back').setAttribute('aria-label', cur ? T.settings : T.backToStart);
-  const body = $('settings-body');
-  body.innerHTML = cur ? cur.body : sections.map(s =>
-    `<button type="button" class="set-row" data-section="${esc(s.id)}">
-      <span class="set-ico">${svg(s.icon)}</span>
-      <span class="set-text"><b>${esc(s.title)}</b>${s.value ? `<small>${esc(s.value)}</small>` : ''}</span>
-      ${CHEV}</button>`).join('');
-  body.classList.remove('in');
-  void body.offsetWidth;
-  body.classList.add('in');
-}
-function openSection(id) {
-  if (!settingsSections().some(s => s.id === id) || state.section === id) return;
-  state.section = id;
-  renderSettings();
-  $('settings').scrollTop = 0;
-  history.pushState({ settings: 1, section: id }, '');
-  $('set-back').focus();
-}
-function openSettings(open) {
-  const el = $('settings');
-  if (open === el.classList.contains('open')) return;
-  if (open) state.section = null;
-  syncSettings(open);
-  if (open) {
-    renderSettings();
-    el.scrollTop = 0;
-    if (!history.state?.settings) history.pushState({ settings: 1 }, '');
-    $('set-back').focus();
-  } else if (history.state?.settings) history.back();
-}
-// 刷新时设置页是关着的，但浏览器可能还留着上次的 history.state，清掉以免返回时又被打开
-if (history.state?.settings || history.state?.section) {
-  const next = { ...history.state };
-  delete next.settings;
-  delete next.section;
-  history.replaceState(Object.keys(next).length ? next : null, '');
-}
-const OTHER = '\0other';   // 未打标签的服务排在最后
-// engaged：用户按过方向键之后才显示选中框
-const state = { data: null, device: null, sel: 0, animate: true, engaged: false, showOffline: false, section: null, appsOrder: 'purpose' };
-const usage = (() => { try { return JSON.parse(localStorage.getItem('tsh-usage') || '{}'); } catch { return {}; } })();
-const PALETTE = ['cobalt', 'emerald', 'crimson', 'teal', 'magenta', 'orange', 'indigo', 'brown', 'mauve', 'violet', 'olive'];
-
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-
-// ── 白色线条图标（24×24） ──
-const G = {
-  ledger: '<rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M8 3v18M11 8h6M11 12h6"/>',
-  coin: '<circle cx="12" cy="12" r="8.5"/><path d="M14.6 9.3c-.6-.8-1.5-1.3-2.6-1.3-1.6 0-2.7.9-2.7 2s1 1.6 2.8 2 2.8 1 2.8 2.2-1.2 2.1-2.8 2.1c-1.2 0-2.2-.5-2.8-1.3M12 6.5V8M12 16v1.5"/>',
-  book: '<path d="M3 5.5C5 4.5 8.5 4.3 12 6c3.5-1.7 7-1.5 9-.5V19c-2-1-5.5-1.2-9 .5-3.5-1.7-7-1.5-9-.5z"/><path d="M12 6v13.5"/>',
-  reader: '<path d="M5 3.5h14v17H5z"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/>',
-  photo: '<rect x="3" y="5" width="18" height="14" rx="1.5"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17.5 5-4.5 4 3.5 3-2.5 4 3.5"/>',
-  cloud: '<path d="M7 18.5h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.5 9.7 4.4 4.4 0 0 0 7 18.5z"/>',
-  doc: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
-  pen: '<path d="M4 20l1.2-4.6L15.5 5.1a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8z"/><path d="M13.5 7l3.5 3.5"/>',
-  git: '<circle cx="6.5" cy="5.5" r="2"/><circle cx="6.5" cy="18.5" r="2"/><circle cx="17.5" cy="8.5" r="2"/><path d="M6.5 7.5v9M17.5 10.5c0 4-5.5 3.5-10 6.5"/>',
-  code: '<path d="m8.5 7-5 5 5 5M15.5 7l5 5-5 5M13.5 5l-3 14"/>',
-  car: '<path d="M3.5 16V12l2.2-5h12.6l2.2 5v4z"/><path d="M3.5 12h17"/><circle cx="7.5" cy="16.5" r="1.8"/><circle cx="16.5" cy="16.5" r="1.8"/>',
-  chart: '<path d="M4 20h16M7.5 16v-5M12 16V7M16.5 16v-8"/>',
-  db: '<ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8"/>',
-  server: '<rect x="3.5" y="4" width="17" height="6.5" rx="1"/><rect x="3.5" y="13.5" width="17" height="6.5" rx="1"/><path d="M7 7.25h.01M7 16.75h.01"/>',
-  spark: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M18.5 15.5l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/>',
-  home: '<path d="M4 11 12 4l8 7"/><path d="M6.5 9.5V20h11V9.5"/>',
-  globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.5 5.5 3.5 8.5s-1 5.9-3.5 8.5c-2.5-2.6-3.5-5.5-3.5-8.5s1-5.9 3.5-8.5z"/>',
-  laptop: '<rect x="5" y="5" width="14" height="10" rx="1"/><path d="M3 19h18"/>',
-  desktop: '<rect x="3.5" y="4" width="17" height="11" rx="1"/><path d="M9 20h6M12 15v5"/>',
-  phone: '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>',
-  screen: '<rect x="3.5" y="4" width="17" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/>',
-  info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 8h.01"/>',
-  more: '<circle cx="6" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="18" cy="12" r="1"/>',
-};
-// 按名字 / 标签匹配图标；services.json 里也可以用 "glyph" 字段指定
-const RULES = [
-  [/immich|photoprism|photo|gallery|相册|照片/i, 'photo'], [/nextcloud|seafile|syncthing|drive|网盘/i, 'cloud'],
-  [/gitea|gitlab|forgejo|\bgit\b/i, 'git'], [/gist|code|snippet/i, 'code'],
-  [/grafana|prometheus|uptime|chart|dashboard|看板/i, 'chart'], [/minio|\bs3\b|storage|存储/i, 'db'],
-  [/portainer|docker|panel|容器/i, 'server'], [/ollama|llm|\bai\b/i, 'spark'],
-  [/paperless|wiki|\bdocs?\b|文档/i, 'doc'], [/rss|reader|阅读/i, 'reader'], [/memos|\bnotes?\b|笔记/i, 'pen'],
-  [/home|tailnet/i, 'home'],
-];
-const svg = key => `<svg viewBox="0 0 24 24" aria-hidden="true">${G[key] || G.globe}</svg>`;
-const glyphOf = s => s.glyph || (RULES.find(([re]) => re.test(`${s.name} ${s.note || ''}`)) || [, 'globe'])[1];
-const deviceGlyph = d => /ios|android/i.test(d.os) ? 'phone' : /linux/i.test(d.os) ? 'server'
-  : /mini|pc|desktop/i.test(d.hostname) || /windows/i.test(d.os) ? 'desktop' : 'laptop';
-
-function resolveUrl(s, devices) {
-  if (s.url) return s.url;
-  const d = devices.find(d => d.name === s.device);
-  const scheme = s.scheme || (s.port === 443 ? 'https' : 'http');
-  // 统一用 Tailscale IP；https 只能用域名（serve 证书绑定域名）
-  const host = (scheme === 'https' ? d?.dns || d?.ip : d?.ip || d?.dns) || s.device;
-  const port = s.port && ![80, 443].includes(s.port) ? `:${s.port}` : '';
-  return `${scheme}://${host}${port}${s.path || '/'}`;
+function focusBuilding(idx) {
+  state.focusedIdx = idx;
+  state.query = '';
+  if ($('q')) $('q').value = '';
+  const b = BUILDINGS[idx];
+  spawnRipple(b.u, b.v);
+  const isPhone = window.innerWidth <= 680;
+  cam.tx = Math.max(0.22, Math.min(0.78, b.u + (isPhone ? 0 : 0.06)));
+  cam.ty = Math.max(0.22, Math.min(0.78, b.v + (isPhone ? 0.09 : 0.02)));
+  cam.tzoom = isPhone ? 1.52 : 1.70;
+  cam.tfocus = 1.0;
+  renderUI();
 }
 
-// 入口：端口 > 路径 > 协议
-function gate(url) {
-  try {
-    const u = new URL(url);
-    if (u.port) return ':' + u.port;
-    if (u.pathname !== '/') return u.pathname.replace(/\/$/, '');
-    return u.protocol.replace(':', '');
-  } catch { return ''; }
+function resetOverview() {
+  state.focusedIdx = -1;
+  state.query = '';
+  if ($('q')) $('q').value = '';
+  cam.tx = 0.5; cam.ty = 0.5;
+  cam.tzoom = 1.0; cam.tfocus = 0.0;
+  renderUI();
 }
 
-const deviceOf = name => state.data.devices.find(d => d.name === name);
-// iOS 设备的主机名常是 localhost，这时用 MagicDNS 短名区分
-const label = d => !d.hostname || d.hostname === 'localhost' ? d.name : d.hostname;
-const short = d => label(d).replace(/^.*?['’]s\s+/, '');   // 「Alice’s Mac mini」→「Mac mini」
-
-function ago(iso) {
-  if (!iso || iso.startsWith('0001')) return '';
-  const m = Math.round((Date.now() - new Date(iso)) / 60000);
-  if (m < 1) return T.justNow;
-  if (m < 60) return T.min(m);
-  if (m < 1440) return T.hr(Math.round(m / 60));
-  return T.day(Math.round(m / 1440));
-}
-
-function services() {
-  const { data } = state;
-  return data.services
-    .map((s, order) => ({ ...s, url: resolveUrl(s, data.devices), order }))
-    .filter(s => !state.device || s.device === state.device);
-}
-
-// 按第一个标签分组，组序取数据里首次出现的顺序；未打标签的归入「其他」排最后
-function groupBy(list, key) {
-  const groups = new Map();
-  for (const x of list) {
-    const g = key(x);
-    if (!groups.has(g)) groups.set(g, []);
-    groups.get(g).push(x);
-  }
-  const other = groups.get(OTHER);
-  if (other) { groups.delete(OTHER); groups.set(OTHER, other); }
-  return [...groups];
-}
-
-let n = 0;   // 可导航条目序号
-
-function svcTile(s, size) {
-  const d = deviceOf(s.device);
-  const off = d && !d.online;
-  const flag = off ? T.offline : s.up === false ? T.unreachable : '';    // 可达性由 scan.py 在服务器端检查
-  const desc = s.source === 'manual' && s.note ? s.note : '';
-  const meta = [state.device ? '' : d ? short(d) : s.device, gate(s.url)].filter(Boolean).join(' · ');
-  const i = n++;
-  // live：scan.py 从服务接口取回的几行数据，第一行大字显示在背面
-  const back = s.live?.length
-    ? `<div class="face back live"><p>${esc(s.live[0])}</p>${s.live.slice(1).map(l => `<span>${esc(l)}</span>`).join('')}</div>`
-    : `<div class="face back"><p>${esc(desc || s.name)}</p><span>${esc(meta)}</span></div>`;
-  return `<a class="tile ${size}${off ? ' dim' : ''}${s.live?.length ? ' live' : ''}${state.engaged && i === state.sel ? ' sel' : ''}" data-nav data-i="${i}"
-             href="${esc(s.url)}" data-url="${esc(s.url)}" title="${esc(`${s.name}\n${s.url}`)}" aria-label="${esc(s.name)}${flag ? T.sep + flag : ''}">
-    <div class="faces">
-      <div class="face"><div class="glyph">${svg(glyphOf(s))}</div></div>
-      ${size !== 's' ? back : ''}
-    </div>
-    <span class="lbl">${esc(s.name)}</span>
-    ${flag ? `<span class="flag">${flag}</span>` : ''}
-  </a>`;
-}
-
-// 应用（docs/apps.md）：var/apps/<id>/ 里的静态页面 + 生产者推来的 tile.json
-const appName = a => a.name_i18n?.[lang] || a.name;
-const appIcon = a => a.icon ? `<img src="${esc(a.icon)}" alt="">`
-  : a.glyph ? svg(a.glyph) : `<span class="ch">${esc(initial(appName(a)))}</span>`;
-
-function appTile(a, size = a.size || 'm') {
-  const name = appName(a);
-  const when = a.updated ? ago(a.updated) : '';
-  const lines = [...(a.live || []), ...(a.stale && when ? [T.updated(when)] : [])];
-  const back = lines.length
-    ? `<div class="face back live"><p>${esc(lines[0])}</p>${lines.slice(1).map(l => `<span>${esc(l)}</span>`).join('')}</div>`
-    : a.description ? `<div class="face back"><p>${esc(a.description)}</p><span>${esc(a.version ? 'v' + a.version : '')}</span></div>` : '';
-  const flag = a.stale ? T.staleApp : T.appStatus[a.status] || '';
-  const inner = `<div class="faces">
-      <div class="face"><div class="glyph">${appIcon(a)}</div></div>
-      ${size !== 's' ? back : ''}
-    </div>
-    <span class="lbl">${esc(name)}</span>
-    ${a.badge ? `<span class="badge">${a.badge}</span>` : ''}
-    ${flag ? `<span class="flag${a.stale || !a.status ? '' : ' ' + esc(a.status)}">${flag}</span>` : ''}`;
-  const title = [name, a.description, a.version && `v${a.version}`, when && T.updated(when), a.producer].filter(Boolean).join('\n');
-  const cls = `tile ${size}${a.stale ? ' dim' : ''}${a.live?.length ? ' live' : ''}`;
-  if (!a.url) return `<div class="${cls}" title="${esc(title)}" aria-label="${esc(name)}">${inner}</div>`;
-  const i = n++;
-  return `<a class="${cls}${selCls(i)}" data-nav data-i="${i}" href="${esc(a.url)}" data-url="${esc(a.url)}"
-             title="${esc(title)}" aria-label="${esc(name)}${flag ? T.sep + flag : ''}">${inner}</a>`;
-}
-
-let ovPage = 0;   // 总览磁贴当前显示第几页，重绘时保持
-
-function overviewTile() {
-  const { devices, services: all, tailnet, generated } = state.data;
-  const d = state.device && deviceOf(state.device);
-  if (d) {
-    const st = d.online ? T.online : `${T.offline}${ago(d.lastSeen) ? T.lastSeen(ago(d.lastSeen)) : ''}`;
-    return `<section class="tile w ov" aria-label="${T.deviceDetail}">
-      <div class="dev-name">${esc(short(d))}</div>
-      <div class="sub">${esc(d.os)} · ${st}</div>
-      <dl>
-        <dt>IP</dt><dd><button class="copy" data-copy="${esc(d.ip)}">${esc(d.ip)}</button></dd>
-        <dt>DNS</dt><dd><button class="copy" data-copy="${esc(d.dns)}">${esc(d.dns)}</button></dd>
-      </dl>
-      <span class="lbl">${T.back}</span>
-      <span class="badge">${all.filter(s => s.device === d.name).length}</span>
-    </section>`;
-  }
-  const online = devices.filter(x => x.online).length;
-  const stale = !state.data.demo && Date.now() - new Date(generated) > 30 * 60000;   // 扫描每 10 分钟一次，超过 30 分钟说明扫描停了
-  const off = devices.filter(x => !x.online);
-  const down = all.filter(s => s.up === false).length;
-  const pages = [
-    `<div class="num">${online}<small>${T.onlineOf(devices.length)}</small></div>
-     <div class="sub">${state.data.demo ? T.demo : stale ? `<span class="stale">${T.stale(ago(generated))}</span>` : T.scanned(ago(generated) || T.justNow)}</div>`,
-    off.length
-      ? `<div class="big">${T.offline} ${off.length}</div>
-         <ul>${off.slice(0, 3).map(x => `<li>${esc(short(x))}<span>${esc(ago(x.lastSeen))}</span></li>`).join('')}
-         ${off.length > 3 ? `<li>${T.more(off.length - 3)}</li>` : ''}</ul>`
-      : `<div class="num">${online}</div><div class="sub">${T.allOnline(online)}</div>`,
-    `<div class="num">${all.length}<small>${T.svcUnit}</small></div><div class="sub">${down ? T.nDown(down) : T.allUp}</div>`,
-  ];
-  ovPage %= pages.length;
-  return `<section class="tile w ov live" aria-label="${T.overview}">
-    <div class="faces" style="transform:translateY(${-ovPage * 100}%)">${pages.map((p, i) => `<div class="face pg" style="top:${i * 100}%">${p}</div>`).join('')}</div>
-    <span class="lbl">${esc(tailnet)}</span>
-  </section>`;
-}
-
-function deviceTiles() {
-  const { devices, services: all } = state.data;
-  const count = name => all.filter(s => s.device === name).length;
-  const shown = devices.filter(d => d.online || state.showOffline || d.name === state.device);
-  const offline = devices.filter(d => !d.online).length;
-  return shown.map(d => `
-    <button class="tile s${d.online ? '' : ' dim'}" style="--c:var(--steel)" data-device="${esc(d.name)}" aria-pressed="${state.device === d.name}"
-            title="${esc(label(d))}" aria-label="${esc(label(d))}${T.sep}${d.online ? T.online : T.offline}${count(d.name) ? T.sep + T.nServices(count(d.name)) : ''}${d.self ? T.sep + T.self : ''}">
-      <div class="glyph">${svg(deviceGlyph(d))}</div>
-      <span class="lbl">${esc(short(d))}</span>${count(d.name) ? `<span class="badge">${count(d.name)}</span>` : ''}
-    </button>`).join('') +
-    (offline ? `<button class="tile s" style="--c:var(--steel)" id="more" aria-expanded="${state.showOffline}"
-        aria-label="${state.showOffline ? T.hideOffline : T.showOffline(offline)}">
-      <div class="glyph">${state.showOffline ? svg('more') : `<span class="ch">+${offline}</span>`}</div>
-      <span class="lbl">${state.showOffline ? T.collapse : T.offline}</span></button>` : '');
-}
-
-// 首字母磁贴：跳过开头的标点和符号，如「《住宅项目规范》」取「住」
-const initial = name => ([...name.trim()].find(c => /[\p{L}\p{N}]/u.test(c)) || '?').toUpperCase();
-const selCls = i => state.engaged && i === state.sel ? ' sel' : '';
-
-function markTile(b, size = 's') {
-  const i = n++;
-  const lines = size !== 's' && Array.isArray(b.lines) ? b.lines.slice(0, 3) : [];
-  const body = lines.length
-    ? `<div class="mark-summary"><p>${esc(lines[0])}</p>${lines.slice(1).map(line => `<span>${esc(line)}</span>`).join('')}</div>`
-    : `<div class="glyph">${b.glyph ? svg(b.glyph) : `<span class="ch">${esc(initial(b.name))}</span>`}</div>`;
-  return `<a class="tile ${size}${selCls(i)}" data-nav data-i="${i}" href="${esc(b.url)}" data-url="${esc(b.url)}"
-             title="${esc(b.note ? `${b.name}\n${b.note}` : b.name)}" aria-label="${esc(b.name)}">
-    ${body}<span class="lbl">${esc(b.name)}</span>${b.badge ? `<span class="badge">${esc(b.badge)}</span>` : ''}</a>`;
-}
-
-function noteTile(b, size = 'm') {
-  const i = n++;
-  return `<a class="tile ${size}${selCls(i)}" data-nav data-i="${i}" href="${esc(b.url)}" data-url="${esc(b.url)}"
-             title="${esc(b.name)}" aria-label="${esc(b.name)}">
-    <div class="faces">
-      <div class="face"><div class="glyph">${svg('doc')}</div></div>
-      ${size !== 's' ? `<div class="face back"><p>${esc(b.name)}</p><span>${esc(b.note || '')}</span></div>` : ''}
-    </div>
-    <span class="lbl">${esc(b.name)}</span></a>`;
-}
-
-// start：开始屏幕只放这些磁贴，按名字引用服务、书签或 notes，可写 {"name": "...", "size": "s|m|w"}；
-// 其余的都在左滑的全部服务列表里，就像 WP 没固定到开始屏幕的应用
-function pinnedTiles(pins, list) {
-  const marks = state.data.bookmarks || [];
-  return pins.map(p => {
-    const { name, size } = typeof p === 'string' ? { name: p } : p;
-    const s = list.find(x => x.name === name);
-    if (s) return svcTile(s, size || 'm');
-    const a = (state.data.apps || []).find(x => x.id === name || x.name === name);
-    if (a) return appTile(a, size || a.size);
-    const b = marks.find(x => x.name === name);
-    if (!b) return '';
-    return b.kind === 'note' ? noteTile(b, size || 'm') : markTile(b, size || 's');
+function renderPins() {
+  const pins = $('pins');
+  if (!pins) return;
+  const t = T();
+  const inFocus = state.focusedIdx >= 0 && !state.query.trim();
+  pins.innerHTML = BUILDINGS.map((b, i) => {
+    const cnt = (state.buckets[b.id] || []).length;
+    const cls = 'pin' + (inFocus && i === state.focusedIdx ? ' active' : inFocus ? ' dim' : '');
+    return `<button type="button" class="${cls}" data-bidx="${i}">
+      <i class="pin-dot" style="background:${b.color}"></i>
+      <span>${esc(t.names[b.id])}</span>
+      <span class="pin-cnt mono">${cnt}</span>
+    </button>`;
   }).join('');
 }
 
-function groupedStart(pins, list) {
-  const groups = new Map();
-  for (const pin of pins) {
-    const spec = typeof pin === 'string' ? {name: pin} : pin;
-    const service = list.find(item => item.name === spec.name);
-    const app = (state.data.apps || []).find(item => item.id === spec.name || item.name === spec.name);
-    const bookmark = (state.data.bookmarks || []).find(item => item.name === spec.name);
-    const item = service || app || bookmark || (spec.url ? spec : null);
-    if (!item) continue;
-    const category = purposeOf(item);
-    const entry = {item, kind: service ? 'service' : app ? 'app' : item.kind === 'note' ? 'note' : 'bookmark', size: spec.size || item.size || (bookmark ? 's' : 'm')};
-    if (!groups.has(category)) groups.set(category, []);
-    groups.get(category).push(entry);
+function renderRow(item) {
+  const t = T();
+  if (item.kind === 'device') {
+    const badge = item.up ? t.online : t.offline;
+    return `<button type="button" class="dr-item" data-copy="${esc(item.ip || item.dns)}">
+      <div class="dr-main">
+        <div class="dr-name">${esc(item.name)}</div>
+        <div class="dr-note mono">${esc(item.sub)}</div>
+      </div>
+      <span class="dr-right mono"><i class="status-dot ${item.up ? '' : 'off'}"></i>${esc(badge)}</span>
+    </button>`;
   }
-  let html = '<div class="capability-grid">';
-  for (const key of [...PURPOSE_RULES.map(([key]) => key), 'other']) {
-    const entries = groups.get(key);
-    if (!entries) continue;
-    const compactSpan = entries.some(entry => entry.size === 'w') ? 4 : 2;
-    const tileWidth = entries.reduce((width, entry) => width + (entry.size === 's' ? 1 : 2), 0);
-    const desktopSpan = tileWidth > 2 ? 4 : compactSpan;
-    const tiles = entries.map(({item, kind, size}) => kind === 'service' ? svcTile(item, size)
-      : kind === 'app' ? appTile(item, size) : kind === 'note' ? noteTile(item, size) : markTile(item, size)).join('');
-    html += `<section class="capability-group" data-capability="${key}" style="--compact-span:${compactSpan};--desktop-span:${desktopSpan}" aria-labelledby="capability-${key}"><h2 class="capability-name" id="capability-${key}">${T.purposeNames[key]}</h2><div class="grid">${tiles}</div></section>`;
+  return `<a class="dr-item" href="${esc(item.url)}" target="_blank" rel="noopener">
+    <div class="dr-main">
+      <div class="dr-name">${esc(item.name)}</div>
+      ${item.sub ? `<div class="dr-note">${esc(item.sub)}</div>` : ''}
+    </div>
+    <span class="dr-right"><i class="status-dot ${item.up ? '' : 'off'}"></i>↗</span>
+  </a>`;
+}
+
+function renderUI() {
+  const t = T();
+  if ($('back-btn')) {
+    $('back-btn').textContent = t.back;
+    $('back-btn').classList.toggle('show', state.focusedIdx >= 0 || Boolean(state.query.trim()));
   }
-  return html + '</div>';
-}
+  if ($('q')) $('q').placeholder = t.search;
+  if ($('lang-btn')) $('lang-btn').textContent = state.lang === 'zh' ? 'EN' : '中';
 
-const domainLabels = {
-  self: 'Daily', relationships: 'People',
-  exploration: 'Learning', creation: 'Projects', autonomy: 'Resources',
-};
-let selectedDomain = '';
-function registeredDomains(item) {
-  return Array.isArray(item?.domains) ? item.domains : [];
-}
+  if (state.data) {
+    const title = state.data.title || 'Atrium';
+    if ($('brand')) $('brand').textContent = title;
+    const isPrev = state.data.channel === 'preview';
+    if ($('chan-tag')) {
+      $('chan-tag').textContent = t.preview;
+      $('chan-tag').hidden = !isPrev;
+    }
+    document.title = isPrev ? `[${t.preview}] ${title}` : title;
+    const devs = state.data.devices || [];
+    const on = devs.filter(d => d.online).length;
+    const totalEntries = BUILDINGS.filter(b => b.id !== 'nodes').reduce((n, b) => n + (state.buckets[b.id] || []).length, 0);
+    if ($('hud-foot')) $('hud-foot').textContent = t.foot(state.data.tailnet || 'tailnet', on, devs.length, totalEntries);
+  }
 
-function renderBlueprint() {
-  const panel = $('blueprint');
-  const timeline = $('turning-points');
-  const data = state.data;
-  panel.hidden = !!state.device || !(data.blueprint || data.start_grouped);
-  timeline.hidden = panel.hidden;
-  if (panel.hidden) return;
-  const config = data.blueprint || {};
-  const zh = lang === 'zh';
-  const controls = [['', 'All'], ...Object.entries(domainLabels)].map(([id, label]) =>
-    `<button type="button" data-domain="${id}" aria-pressed="${id === selectedDomain}">${label}</button>`);
-  const focus = config.focus ? `<header class="current-focus"><h2>Current</h2><p>${esc(config.focus)}</p></header>` : '';
-  const markup = focus + '<div class="domains" role="group" aria-label="' + (zh ? '按领域浏览' : 'Browse by domain') + '">' + controls.join('') + '</div>';
-  if (panel.innerHTML !== markup) panel.innerHTML = markup;
-  const points = Array.isArray(config.turning_points) ? config.turning_points.filter(p =>
-    typeof p?.title === 'string' && (!selectedDomain || registeredDomains(p).includes(selectedDomain))) : [];
-  const history = points.sort((a,b) => String(b.date || '').localeCompare(String(a.date || ''))).map(p =>
-    '<li><time>' + esc(p.date) + '</time><strong>' + esc(p.title) + '</strong>' + (p.change ? '<div>' + esc(p.change) + '</div>' : '') + '</li>');
-  timeline.hidden = !points.length;
-  timeline.innerHTML = '<summary>Timeline</summary><ol>' + history.join('') + '</ol>';
-}
+  renderPins();
 
-function domainTiles(list) {
-  const matches = item => registeredDomains(navigationOf(item)).includes(selectedDomain);
-  return [...list.filter(matches).map(s => svcTile(s, 'm')),
-    ...(state.data.apps || []).filter(matches).map(a => appTile(a)),
-    ...(state.data.bookmarks || []).filter(matches).map(b => b.kind === 'note' ? noteTile(b, 'm') : markTile(b, 'm'))].join('');
-}
+  const drawer = $('drawer');
+  if (!drawer) return;
+  const q = state.query.trim().toLowerCase();
+  if (q) {
+    const all = BUILDINGS.flatMap(b => state.buckets[b.id] || []);
+    const hits = all.filter(it => `${it.name} ${it.sub} ${t.names[it.domain]}`.toLowerCase().includes(q));
+    drawer.innerHTML = `
+      <div class="dr-head">
+        <span class="dr-title">“${esc(state.query.trim())}”</span>
+        <span class="mono" style="font-size:11px;color:#7C776E">${hits.length}</span>
+      </div>
+      <div class="dr-list">${hits.length ? hits.slice(0, 24).map(renderRow).join('') : `<div class="dr-empty">${esc(t.empty)}</div>`}</div>`;
+    drawer.classList.add('open');
+    return;
+  }
 
-function render() {
-  renderBlueprint();
-  const main = $('main');
-  const networkOpen = !!main.querySelector('.home-network[open]');
-  main.removeAttribute('aria-busy');
-  n = 0;
-  const list = services();
-  // 点击最多的服务用宽磁贴
-  const top = !state.device && [...list].sort((a, b) => (usage[b.url] || 0) - (usage[a.url] || 0) || a.order - b.order)[0];
-  const groups = groupBy(list, s => (s.tags || [])[0] || OTHER);
-  const marks = state.device ? [] : groupBy((state.data.bookmarks || []).filter(b => b.kind !== 'note'), b => b.group || OTHER);
-  // notes 存在运行 scan.py 的这台机器上：筛选到它时也显示
-  const notes = (state.data.bookmarks || []).filter(b => b.kind === 'note' && (!state.device || b.device === state.device));
-  // notes 默认自成一组紧跟设备；services.json 的 notes_group 指向某个标签时并进那一组
-  const host = notes.length && groups.find(([name]) => name === notes[0].group);
-  const pins = !state.device && Array.isArray(state.data.start) ? state.data.start : null;
-
-  const grouped = !!pins && state.data.start_grouped === true;
-  // Group titles use the same capability mapping as the complete list.
-  let rest = '';
-  const filtering = selectedDomain && !$('blueprint').hidden;
-  if (filtering) {
-    rest = domainTiles(list);
-  } else if (grouped) {
-    rest = groupedStart(pins, list);
-  } else if (pins) {
-    rest = pinnedTiles(pins, list);
+  if (state.focusedIdx >= 0) {
+    const b = BUILDINGS[state.focusedIdx];
+    const list = state.buckets[b.id] || [];
+    drawer.innerHTML = `
+      <div class="dr-head">
+        <span class="dr-title"><i class="pin-dot" style="background:${b.color}"></i>${esc(t.names[b.id])}</span>
+        <div class="dr-nav">
+          <span class="mono" style="font-size:11px;color:#7C776E;margin-right:4px">${list.length}</span>
+          <button type="button" class="dr-step" data-step="-1" aria-label="Prev">‹</button>
+          <button type="button" class="dr-step" data-step="1" aria-label="Next">›</button>
+        </div>
+      </div>
+      <div class="dr-list">${list.length ? list.map(renderRow).join('') : `<div class="dr-empty">${esc(t.empty)}</div>`}</div>`;
+    drawer.classList.add('open');
   } else {
-    if (!state.device) rest += (state.data.apps || []).map(a => appTile(a)).join('');
-    if (notes.length && !host) rest += notes.map(b => noteTile(b)).join('');
-    if (state.device && !list.length) rest += `<div class="note">${T.noSvc}</div>`;
-    groups.forEach(([name, items]) => {
-      const extra = host && host[0] === name ? notes : [];
-      rest += items.map(s => svcTile(s, s === top ? 'w' : 'm')).join('') + extra.map(b => noteTile(b)).join('');
-    });
-    marks.forEach(([, items]) => { rest += items.map(b => markTile(b)).join(''); });
+    drawer.classList.remove('open');
   }
-  const online = state.data.devices.filter(item => item.online).length;
-  const tiles = rest ? '<section class="group"><div class="grid">' + rest + '</div></section>' : '';
-  if (filtering) {
-    main.innerHTML = tiles || '<p class="domain-empty">' + (lang === 'zh' ? '暂无条目' : 'No entries yet') + '</p>';
-  } else if (grouped || !$('blueprint').hidden) {
-    main.innerHTML = (grouped ? rest : tiles) + `<details class="home-network"${networkOpen ? ' open' : ''}><summary><strong>${T.network}</strong>${online} ${T.onlineOf(state.data.devices.length)}</summary><div class="grid">${overviewTile()}${deviceTiles()}</div></details>`;
-  } else {
-    main.innerHTML = `<section class="group"><div class="grid">${overviewTile()}${deviceTiles()}</div></section>` + tiles;
-  }
-  state.sel = Math.min(state.sel, Math.max(n - 1, 0));
-  if (state.animate) turnstile(main);
-  renderApps();
 }
 
-const phone = matchMedia('(max-width: 640px)');
+// ── Zero-Dependency WebGL 2.5D Diorama Shader Renderer ──
+function initWebGL() {
+  const canvas = $('gl-canvas');
+  if (!canvas || !canvas.getContext) return null;
+  const gl = canvas.getContext('webgl', { antialias: true, preserveDrawingBuffer: true });
+  if (!gl) return null;
 
-// 先左列后右列、自上而下依次翻入，转轴都在屏幕左缘
-function turnstile(root) {
-  const left = root.getBoundingClientRect().left;
-  root.querySelectorAll('.tile').forEach(t => {
-    const r = t.getBoundingClientRect();
-    if (r.top > innerHeight) return;
-    t.style.transformOrigin = `${left - r.left}px 50%`;
-    t.style.animationDelay = `${Math.round(r.top / 9 + (r.left - left) / 6)}ms`;
-    t.classList.add('turn');
-    t.addEventListener('animationend', () => { t.classList.remove('turn'); t.style.transformOrigin = ''; }, { once: true });
-  });
-}
+  const vsSrc = `
+    attribute vec2 aPos;
+    varying vec2 vUv;
+    void main() {
+      vUv = aPos * 0.5 + 0.5;
+      gl_Position = vec4(aPos, 0.0, 1.0);
+    }
+  `;
+  const fsSrc = `
+    precision mediump float;
+    uniform sampler2D uTex;
+    uniform float uTime;
+    uniform vec2 uMouse;
+    uniform vec2 uCam;
+    uniform float uZoom;
+    uniform float uAspect;
+    uniform float uDusk;
+    uniform float uFocus;
+    varying vec2 vUv;
 
-// Purpose affects only the complete list; the Start tiles stay explicitly pinned.
-const PURPOSE_RULES = [
-  ['overview', /^jarvis$/i],
-  ['learn', /word atlas|lexicon|qwerty|learner|courses?|coding|wiki|documentation|learning|deepseek.*harness|advent of agents|学习|知识|词光|小林|阅读/i],
-  ['work', /monitor|\bdev\b|工作|工程|代码|活动|投放/i],
-  ['assets', /ledger|crypto|finance|fund|账本|资产|财经|基金|同花顺/i],
-  ['create', /content studio|resume|creator|creative|writing|创作|简历|写作/i],
-  ['life', /immich|cloudreve|jellyfin|plex|teslamate|mobility|home assistant|photo|media|entertainment|影音|电影|相册|生活|住宅/i],
-  ['infra', /gitea|gitlab|forgejo|gist|ollama|open webui|nvidia|nim\b|kimi|zenmux|minimax|mimo|nemoclaw|agents?|百炼|方舟|\bai\b|cloud|grafana|prometheus|panel|minio|uptime|pi-hole|tailscale|tailnet|portainer|storage|运维|监控|存储/i],
-];
-function navigationOf(item) {
-  return state.data?.navigation?.[item.id] || state.data?.navigation?.[item.name] || {};
-}
-function purposeOf(item) {
-  const category = navigationOf(item).category || item.category;
-  if (category && Object.hasOwn(T.purposeNames, category)) return category;
-  for (const text of [item.name, [item.group, ...(item.tags || [])].filter(Boolean).join(' ')]) {
-    const match = PURPOSE_RULES.find(([, rule]) => rule.test(text || ''));
-    if (match) return match[0];
+    float depthAt(vec2 uv) {
+      float island = smoothstep(0.48, 0.14, length((uv - vec2(0.50, 0.50)) * vec2(1.0, 1.25)));
+      float b1 = smoothstep(0.14, 0.02, length(uv - vec2(0.325, 0.72)));
+      float b2 = smoothstep(0.13, 0.02, length(uv - vec2(0.495, 0.70)));
+      float b3 = smoothstep(0.15, 0.02, length(uv - vec2(0.685, 0.67)));
+      float b4 = smoothstep(0.14, 0.02, length(uv - vec2(0.775, 0.45)));
+      float b5 = smoothstep(0.13, 0.02, length(uv - vec2(0.435, 0.33)));
+      float b6 = smoothstep(0.14, 0.02, length(uv - vec2(0.235, 0.48)));
+      return clamp(island * 0.45 + max(max(b1, b2), max(max(b3, b4), max(b5, b6))) * 0.55, 0.0, 1.0);
+    }
+
+    void main() {
+      float imgAspect = 16.0 / 9.0;
+      vec2 screen = vUv - 0.5;
+      if (uAspect > imgAspect) {
+        screen.y *= imgAspect / uAspect;
+      } else {
+        screen.x *= uAspect / imgAspect;
+      }
+      vec2 uv = vec2(uCam.x, 1.0 - uCam.y) + screen / uZoom;
+      float d = depthAt(uv);
+      vec2 parallax = uMouse * (d - 0.25) * 0.015 / uZoom;
+      uv = clamp(uv + parallax, 0.002, 0.998);
+
+      vec2 pondDelta = (uv - vec2(0.50, 0.445)) * vec2(1.0, 1.75);
+      float pondMask = smoothstep(0.16, 0.08, length(pondDelta));
+      vec2 wave = vec2(
+        sin(uv.y * 95.0 + uTime * 2.2) * 0.0012,
+        cos(uv.x * 80.0 - uTime * 1.8) * 0.0009
+      ) * pondMask;
+
+      vec2 sampleUv = vec2(uv.x + wave.x, 1.0 - (uv.y + wave.y));
+      vec3 col = texture2D(uTex, sampleUv).rgb;
+
+      float glint = pow(max(0.0, sin(uv.x * 110.0 + uTime * 2.6) * cos(uv.y * 120.0 - uTime * 2.1)), 10.0);
+      col += vec3(0.95, 1.0, 0.98) * glint * pondMask * 0.22;
+
+      float vig = smoothstep(0.32, 0.86, length(vUv - 0.5));
+      col *= mix(1.0, 1.0 - vig * 0.18, uFocus);
+
+      vec3 duskGrade = col * vec3(1.08, 0.90, 0.78) + vec3(0.04, 0.015, 0.0);
+      col = mix(col, duskGrade, uDusk);
+      gl_FragColor = vec4(col, 1.0);
+    }
+  `;
+
+  function compile(type, src) {
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    return sh;
   }
-  return 'other';
+  const prog = gl.createProgram();
+  gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSrc));
+  gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc));
+  gl.linkProgram(prog);
+  gl.useProgram(prog);
+
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(prog, 'aPos');
+  gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+  const tex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([157, 181, 102, 255]));
+
+  let texReady = false;
+  const img = new Image();
+  img.onload = () => {
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+    texReady = true;
+  };
+  img.src = 'assets/diorama-toy.jpg';
+
+  const u = name => gl.getUniformLocation(prog, name);
+  const locs = {
+    time: u('uTime'), mouse: u('uMouse'), cam: u('uCam'),
+    zoom: u('uZoom'), aspect: u('uAspect'), dusk: u('uDusk'), focus: u('uFocus'),
+  };
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = window.innerWidth || 1280, h = window.innerHeight || 860;
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.uniform1f(locs.aspect, w / h);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  return function draw(t) {
+    if (!texReady) return;
+    gl.uniform1f(locs.time, t);
+    gl.uniform2f(locs.mouse, cam.mx, cam.my);
+    gl.uniform2f(locs.cam, cam.cx, cam.cy);
+    gl.uniform1f(locs.zoom, cam.zoom);
+    gl.uniform1f(locs.dusk, cam.dusk);
+    gl.uniform1f(locs.focus, cam.focus);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  };
 }
-function renderApps() {
-  const { data } = state;
-  const items = [
-    ...data.services.map(s => ({ name: s.name, url: resolveUrl(s, data.devices), sub: s.device, icon: svg(glyphOf(s)), purpose: purposeOf(s), primary: navigationOf(s).primary !== false })),
-    ...(data.bookmarks || []).map(b => ({ name: b.name, url: b.url, sub: b.note || '', icon: b.glyph ? svg(b.glyph) : `<span class="ch">${esc(initial(b.name))}</span>`, purpose: purposeOf(b), primary: navigationOf(b).primary !== false })),
-    ...(data.apps || []).filter(a => a.url).map(a => ({ name: appName(a), url: a.url, sub: a.description || '', icon: appIcon(a), purpose: purposeOf(a), primary: navigationOf(a).primary !== false })),
-  ];
-  const purpose = state.appsOrder === 'purpose';
-  const order = [...PURPOSE_RULES.map(([key]) => key), 'other'];
-  items.sort((a, b) => (purpose ? order.indexOf(a.purpose) - order.indexOf(b.purpose) : 0)
-    || a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
-  $('apps').classList.toggle('purpose', purpose);
-  $('apps-order').innerHTML = ['purpose', 'name'].map(key => `<button type="button" data-app-order="${key}" aria-pressed="${state.appsOrder === key}">${key === 'purpose' ? T.byPurpose : T.byName}</button>`).join('');
-  const link = it => `<a href="${esc(it.url)}" data-app="${esc(it.url)}"><span>${it.icon}</span><span>${esc(it.name)}${it.sub ? `<small>${esc(it.sub)}</small>` : ''}</span></a>`;
-  const expanded = new Set([...$('apps-list').querySelectorAll('details[open]')].map(d => d.dataset.purpose));
+
+function initMotes() {
+  const host = $('motes');
+  if (!host) return;
   let html = '';
-  if (purpose) {
-    for (const key of order) {
-      const group = items.filter(it => it.purpose === key);
-      if (!group.length) continue;
-      html += `<h3>${T.purposeNames[key]}</h3>` + group.filter(it => it.primary).map(link).join('');
-      const supporting = group.filter(it => !it.primary);
-      if (supporting.length) html += `<details data-purpose="${key}"${expanded.has(key) ? ' open' : ''}><summary>${T.moreTools(supporting.length)}</summary>${supporting.map(link).join('')}</details>`;
-    }
-  } else {
-    let last = '';
-    for (const it of items) {
-      const key = /^[a-z]/i.test(it.name) ? it.name[0].toUpperCase() : '#';
-      if (key !== last) { html += `<h3>${key}</h3>`; last = key; }
-      html += link(it);
-    }
+  for (let i = 0; i < 24; i++) {
+    const left = (Math.random() * 100).toFixed(1);
+    const dur = (14 + Math.random() * 14).toFixed(1);
+    const del = (-Math.random() * 20).toFixed(1);
+    const dx = ((Math.random() - 0.5) * 60).toFixed(0);
+    html += `<i class="mote" style="left:${left}%;--dur:${dur}s;--del:${del}s;--dx:${dx}px"></i>`;
   }
-  $('apps-list').innerHTML = html;
+  host.innerHTML = html;
 }
 
-// 应用列表走浏览器历史，手机上的返回手势能关掉它
-function openApps(open) {
-  if (open === $('apps').classList.contains('open')) return;
-  $('apps').classList.toggle('open', open);
-  if (open) { $('apps').scrollTop = 0; history.pushState({ apps: 1 }, ''); }
-  else if (history.state?.apps) history.back();
-}
-addEventListener('popstate', () => {
-  $('apps').classList.toggle('open', !!history.state?.apps);
-  const showSettings = !!history.state?.settings;
-  const prevSection = state.section;
-  state.section = showSettings ? (history.state.section || null) : null;
-  syncSettings(showSettings);
-  if (showSettings) {
-    renderSettings();
-    if (prevSection && !state.section) document.querySelector(`[data-section="${prevSection}"]`)?.focus();
-  }
-  if (!history.state?.viewer) { $('viewer').classList.remove('open'); $('viewer-body').innerHTML = ''; }
-});
-
-// 手机：开始屏幕左滑进入应用列表、列表右滑返回，面板跟着手指走
-(() => {
-  const apps = $('apps');
-  let x0, y0, t0, dx, axis = 'none';
-  const release = () => { apps.style.transform = apps.style.transition = apps.style.visibility = ''; };
-  addEventListener('touchstart', e => {
-    const t = e.touches[0];
-    // 设置页自己处理左右滑；屏幕左缘留给浏览器的返回手势
-    axis = $('settings').classList.contains('open') || !phone.matches || e.touches.length > 1 || t.clientX < 24 ? 'none' : null;
-    x0 = t.clientX; y0 = t.clientY; t0 = e.timeStamp; dx = 0;
-  }, { passive: true });
-  addEventListener('touchmove', e => {
-    if (axis === 'none') return;
-    const mx = e.touches[0].clientX - x0, my = e.touches[0].clientY - y0;
-    if (!axis) {
-      if (Math.hypot(mx, my) < 10) return;
-      axis = Math.abs(mx) > Math.abs(my) * 1.5 ? 'x' : 'none';
-      if (axis === 'none') return;
+function bindEvents() {
+  document.addEventListener('click', e => {
+    const pin = e.target.closest && e.target.closest('[data-bidx]');
+    if (pin) { focusBuilding(Number(pin.dataset.bidx)); return; }
+    const step = e.target.closest && e.target.closest('[data-step]');
+    if (step && state.focusedIdx >= 0) {
+      focusBuilding((state.focusedIdx + Number(step.dataset.step) + BUILDINGS.length) % BUILDINGS.length);
+      return;
     }
-    const open = apps.classList.contains('open');
-    dx = open ? Math.max(0, mx) : Math.min(0, mx);
-    apps.style.transition = 'none';
-    apps.style.visibility = 'visible';
-    apps.style.transform = `translateX(${open ? dx : innerWidth + dx}px)`;
-  }, { passive: true });
-  addEventListener('touchend', e => {
-    if (axis !== 'x') return;
-    axis = 'none';
-    const flick = Math.abs(dx) > 30 && Math.abs(dx) / (e.timeStamp - t0) > 0.5;
-    release();   // 去掉内联位置，由 .apps 的过渡从手指位置滑到终点
-    if (Math.abs(dx) > innerWidth * 0.3 || flick) openApps(!apps.classList.contains('open'));
+    const copy = e.target.closest && e.target.closest('[data-copy]');
+    if (copy && copy.dataset.copy) {
+      const val = copy.dataset.copy;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(val).then(() => showToast(T().copied(val))).catch(() => showToast(val));
+      } else {
+        showToast(val);
+      }
+      return;
+    }
+    if (e.target === $('gl-canvas') && state.focusedIdx >= 0) resetOverview();
   });
-  addEventListener('touchcancel', () => { axis = 'none'; release(); });
-})();
 
-// ── 动态磁贴：随机挑一块带背面的磁贴向上滑出，几秒后滑回 ──
-function livePeek() {
-  if (document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const tiles = [...document.querySelectorAll('.tile:has(.back):not(.peek):not(:hover)')];
-  if (!tiles.length) return;
-  // 带数据的磁贴翻得更勤
-  const pool = tiles.flatMap(t => t.classList.contains('live') ? [t, t, t] : [t]);
-  const t = pool[Math.floor(Math.random() * pool.length)];
-  t.classList.add('peek');
-  setTimeout(() => t.classList.remove('peek'), 3500 + Math.random() * 1500);
-}
+  if ($('back-btn')) $('back-btn').addEventListener('click', resetOverview);
+  if ($('q')) $('q').addEventListener('input', e => { state.query = e.target.value; renderUI(); });
+  if ($('lang-btn')) $('lang-btn').addEventListener('click', () => {
+    state.lang = state.lang === 'zh' ? 'en' : 'zh';
+    try { localStorage.setItem('atrium-lang', state.lang); } catch {}
+    renderUI();
+  });
+  if ($('mood-btn')) $('mood-btn').addEventListener('click', () => {
+    state.mood = state.mood === 'morning' ? 'dusk' : 'morning';
+    cam.tdusk = state.mood === 'dusk' ? 1.0 : 0.0;
+    $('mood-btn').textContent = state.mood === 'dusk' ? '◐' : '☀';
+    try { localStorage.setItem('atrium-mood', state.mood); } catch {}
+  });
 
-// 总览磁贴每隔几秒翻到下一页：在线数 → 离线设备 → 服务数
-function liveOverview() {
-  const f = document.querySelector('.ov.live .faces');
-  if (!f || document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  ovPage = (ovPage + 1) % f.children.length;
-  f.style.transform = `translateY(${-ovPage * 100}%)`;
-}
+  window.addEventListener('mousemove', e => {
+    cam.tmx = (e.clientX / Math.max(window.innerWidth, 1)) * 2 - 1;
+    cam.tmy = -((e.clientY / Math.max(window.innerHeight, 1)) * 2 - 1);
+  });
 
-// ── 按压倾斜：磁贴朝按下的位置倾斜，松开回正 ──
-document.addEventListener('pointerdown', e => {
-  const t = e.target.closest('.tile[data-nav], .tile[data-device], #more');
-  if (!t || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const r = t.getBoundingClientRect();
-  const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
-  t.style.transform = `perspective(700px) rotateX(${(-y * 14).toFixed(1)}deg) rotateY(${(x * 14).toFixed(1)}deg) scale(.96)`;
-  const reset = () => { t.style.transform = ''; t.removeEventListener('pointerup', reset); t.removeEventListener('pointerleave', reset); };
-  t.addEventListener('pointerup', reset); t.addEventListener('pointerleave', reset);
-});
-
-function tick() {
-  const now = new Date();
-  $('clock').textContent = now.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', hour12: false });
-}
-
-// 设备筛选只在当前页面有效，不写进地址：刷新或重新打开总是回到开始屏幕。
-// 旧版写进地址的 ?at= 在这里去掉
-function loadState() {
-  const url = new URL(location.href);
-  if (url.searchParams.has('at')) { url.searchParams.delete('at'); history.replaceState(history.state, '', url); }
-}
-
-function refresh() { state.animate = false; render(); }
-
-function toast(msg) {
-  const el = $('toast'); el.textContent = msg; el.classList.add('show');
-  clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 1600);
-}
-
-function go(url, newTab) {
-  usage[url] = (usage[url] || 0) + 1;
-  try { localStorage.setItem('tsh-usage', JSON.stringify(usage)); } catch {}
-  if (newTab) window.open(url, '_blank');
-  else if (framed()) openViewer(url);
-  else location.href = url;
-}
-
-// 手机外框和双屏模式：服务在机身屏幕里打开，像真手机启动应用
-const FRAMED = { phone: '(min-width: 641px)', duo: '(min-width: 960px)' };   // 与 CSS 断点一致
-const framed = () => { const q = FRAMED[document.body.dataset.layout]; return !!q && matchMedia(q).matches; };
-
-function openViewer(url) {
-  const { services: all, devices, bookmarks = [] } = state.data;
-  const svc = all.find(s => resolveUrl(s, devices) === url);
-  const app = (state.data.apps || []).find(a => a.url === url);
-  const item = svc || (app && { ...app, name: appName(app) }) || bookmarks.find(b => b.url === url) || { name: url };
-  // https 页面里浏览器不加载 http 内容；X-Frame-Options 等由 scan.py 检查后记在 embed 里
-  const mixed = location.protocol === 'https:' && new URL(url, location.href).protocol === 'http:';
-  const why = mixed ? T.mixed : item.embed === false ? T.noFrame : '';
-  $('viewer-title').textContent = item.name;
-  $('viewer-ext').href = url;
-  $('viewer-body').innerHTML = why
-    ? `<div class="splash"><div class="glyph">${svc ? svg(glyphOf(svc)) : app ? appIcon(app) : `<span class="ch">${esc(initial(item.name))}</span>`}</div>
-         <h2>${esc(item.name)}</h2><p>${why}</p><a href="${esc(url)}" target="_blank" rel="noopener">${T.openTab}</a></div>`
-    // 应用不给 allow-same-origin：读不到主页的 localStorage 和 DOM（nginx 的 CSP 也会加同样的沙箱）
-    : `<iframe src="${esc(url)}" title="${esc(item.name)}" referrerpolicy="no-referrer"${app
-        ? ' sandbox="allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox"' : ''}></iframe>`;
-  if (!$('viewer').classList.contains('open')) history.pushState({ viewer: 1 }, '');
-  $('viewer').classList.add('open');
-}
-function closeViewer() {
-  if (!$('viewer').classList.contains('open')) return;
-  if (history.state?.viewer) history.back();
-  else { $('viewer').classList.remove('open'); $('viewer-body').innerHTML = ''; }
-}
-
-function select(i) {
-  const items = [...document.querySelectorAll('[data-nav]')];
-  if (!items.length) return;
-  if (!state.engaged && i === state.sel + 1) i = state.sel;   // 第一次按 ↓ 先选中第一项
-  state.engaged = true;
-  state.sel = Math.max(0, Math.min(items.length - 1, i));
-  items.forEach((el, j) => el.classList.toggle('sel', j === state.sel));
-  items[state.sel].scrollIntoView({ block: 'nearest', inline: 'nearest' });
-}
-
-document.addEventListener('click', e => {
-  const domain = e.target.closest('[data-domain]');
-  if (domain) {
-    selectedDomain = domain.dataset.domain;
-    state.sel = 0;
-    state.engaged = false;
-    refresh();
-    $('blueprint').querySelector('[aria-pressed="true"]').focus();
-    return;
+  // Mobile touch drag to pan smoothly across the 16:9 miniature island
+  let dragging = false, lastX = 0, lastY = 0;
+  const canvas = $('gl-canvas');
+  if (canvas) {
+    canvas.addEventListener('pointerdown', e => {
+      if (e.pointerType === 'mouse') return;
+      dragging = true; lastX = e.clientX; lastY = e.clientY;
+    });
+    window.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      const dx = (e.clientX - lastX) / Math.max(window.innerWidth, 1);
+      const dy = (e.clientY - lastY) / Math.max(window.innerHeight, 1);
+      cam.tx = Math.max(0.22, Math.min(0.78, cam.tx - dx * 0.55 / cam.zoom));
+      cam.ty = Math.max(0.22, Math.min(0.78, cam.ty - dy * 0.55 / cam.zoom));
+      lastX = e.clientX; lastY = e.clientY;
+    });
+    window.addEventListener('pointerup', () => { dragging = false; });
   }
-  const appOrder = e.target.closest('[data-app-order]');
-  if (appOrder) {
-    state.appsOrder = appOrder.dataset.appOrder;
-    renderApps();
-    $('apps').scrollTop = 0;
-    document.querySelector(`[data-app-order="${state.appsOrder}"]`)?.focus();
-    return;
-  }
-  if (e.target.closest('#to-settings')) { openSettings(true); return; }
-  if (e.target.closest('#set-back')) {
-    if (state.section) history.back();
-    else openSettings(false);
-    return;
-  }
-  const section = e.target.closest('[data-section]');
-  if (section) { openSection(section.dataset.section); return; }
-  const opt = e.target.closest('[data-set]');
-  if (opt) {
-    if (opt.dataset.set === 'lang') chooseLang(opt.dataset.value);
-    else if (opt.dataset.set === 'device') chooseDevice(opt.dataset.value);
-    return;
-  }
-  if (e.target.closest('#to-apps')) { openApps(true); return; }
-  if (e.target.closest('#to-start')) { openApps(false); return; }
-  if (e.target.closest('#viewer-close')) { closeViewer(); return; }
-  const app = e.target.closest('[data-app]');
-  if (app && !e.metaKey && !e.ctrlKey && e.button === 0) { e.preventDefault(); go(app.dataset.app, false); return; }
-  if (e.target.closest('#more')) { state.showOffline = !state.showOffline; refresh(); return; }
-  const cp = e.target.closest('[data-copy]');
-  if (cp) { navigator.clipboard?.writeText(cp.dataset.copy).then(() => toast(T.copied(cp.dataset.copy))); return; }
-  const dv = e.target.closest('[data-device]');
-  if (dv) { state.device = state.device === dv.dataset.device ? null : dv.dataset.device; state.sel = 0; refresh(); return; }
-  const t = e.target.closest('[data-nav]');
-  if (t && !e.metaKey && !e.ctrlKey && e.button === 0) { e.preventDefault(); go(t.dataset.url, false); }
-});
 
-document.addEventListener('keydown', e => {
-  if (!(e.target instanceof Element)) return;
-  if (e.target.closest('#blueprint')) return;
-  if (e.target.closest('[data-app-order]')) return;
-  if (e.target.closest('select')) return;   // 设备下拉框自己处理方向键
-  if ($('settings').classList.contains('open')) {
-    if (e.key === 'Escape') {
-      if (state.section) history.back();
-      else openSettings(false);
-    }
-    return;
-  }
-  if (e.key === 'Escape' && $('viewer').classList.contains('open')) { closeViewer(); return; }
-  if (e.key === 'Escape' && $('apps').classList.contains('open')) { openApps(false); return; }
-  if (e.key === 'Escape') { state.device = null; state.sel = 0; refresh(); return; }
-  const move = { ArrowDown: 1, ArrowUp: -1, ArrowRight: 1, ArrowLeft: -1 }[e.key];
-  if (move) { e.preventDefault(); select(state.sel + move); return; }
-  if (e.key === 'Enter' && document.activeElement === document.body) {
-    const items = document.querySelectorAll('[data-nav]');
-    if (items[state.sel]) { e.preventDefault(); go(items[state.sel].dataset.url, e.metaKey || e.ctrlKey); }
-  }
-});
+  document.addEventListener('keydown', e => {
+    if (e.key === '/' && document.activeElement !== $('q')) { e.preventDefault(); if ($('q')) $('q').focus(); }
+    if (e.key === 'Escape') { if ($('q')) $('q').blur(); resetOverview(); }
+    if (e.key === 'ArrowRight' && state.focusedIdx >= 0) focusBuilding((state.focusedIdx + 1) % BUILDINGS.length);
+    if (e.key === 'ArrowLeft' && state.focusedIdx >= 0) focusBuilding((state.focusedIdx - 1 + BUILDINGS.length) % BUILDINGS.length);
+  });
+}
 
 function load() {
   fetch('data.json', { cache: 'no-store' })
     .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(data => {
       state.data = data;
-      setLang(data.lang);
-      if (PALETTE.includes(data.accent)) document.documentElement.style.setProperty('--accent', `var(--${data.accent})`);
-      document.title = data.channel === 'preview' ? `[${T.previewMark}] ${data.title}` : data.title;
-      const brand = $('brand');
-      if (brand && data.title) { brand.textContent = data.title; brand.hidden = false; }
-      const bars = Math.ceil(data.devices.filter(d => d.online).length / Math.max(data.devices.length, 1) * 5);
-      $('tray-l').innerHTML = (data.channel === 'preview' ? `<span class="chan">${esc(T.previewMark)}</span>` : '') + `<span class="sig" aria-hidden="true">${[1, 2, 3, 4, 5].map(i =>
-        `<i class="${i <= bars ? 'on' : ''}" style="height:${i * 20}%"></i>`).join('')}</span>${esc(data.tailnet)}`;
-      loadState();
-      render();
-      if ($('settings').classList.contains('open')) renderSettings();
-      setInterval(() => { state.animate = false; render(); }, 60000);   // 刷新「扫描于」时间
-      setInterval(livePeek, 2600);
-      setInterval(liveOverview, 4500);
+      state.buckets = buildBuckets(data);
+      initLang(data.lang);
+      renderUI();
     })
     .catch(() => {
-      $('main').removeAttribute('aria-busy');
-      $('main').innerHTML = `<div class="note" role="alert">${T.loadFail}<br><button id="retry">${T.retry}</button></div>`;
-      $('retry').onclick = load;
+      showToast('Failed to load data.json');
     });
 }
 
-tick(); setInterval(tick, 15000);
-load();
+function startApp() {
+  try {
+    if (localStorage.getItem('atrium-mood') === 'dusk') {
+      state.mood = 'dusk'; cam.dusk = 1.0; cam.tdusk = 1.0;
+      if ($('mood-btn')) $('mood-btn').textContent = '◐';
+    }
+  } catch {}
+  initMotes();
+  bindEvents();
+  const drawGL = initWebGL();
+  load();
+  setInterval(load, 60000);
+
+  let t = 0;
+  function frame() {
+    requestAnimationFrame(frame);
+    t += 0.016;
+    cam.cx += (cam.tx - cam.cx) * 0.09;
+    cam.cy += (cam.ty - cam.cy) * 0.09;
+    cam.zoom += (cam.tzoom - cam.zoom) * 0.09;
+    cam.focus += (cam.tfocus - cam.focus) * 0.09;
+    cam.dusk += (cam.tdusk - cam.dusk) * 0.06;
+    cam.mx += (cam.tmx - cam.mx) * 0.06;
+    cam.my += (cam.tmy - cam.my) * 0.06;
+
+    if (drawGL) drawGL(t);
+
+    const pins = $('pins');
+    if (pins) {
+      const nodes = pins.children;
+      for (let i = 0; i < BUILDINGS.length && i < nodes.length; i++) {
+        const b = BUILDINGS[i];
+        const pt = imageToScreen(b.u, b.v + b.pinDy);
+        nodes[i].style.left = `${pt.x}px`;
+        nodes[i].style.top = `${pt.y}px`;
+      }
+    }
+  }
+  requestAnimationFrame(frame);
+}
+
+startApp();
 </script>
 </body>
 </html>
