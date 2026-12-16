@@ -332,6 +332,18 @@ def apps(out_dir):
     return found
 
 
+def assistant_brief(base_dir):
+    """读取 data.json 同级的可选 assistant.json（如由 Nous 定期同步的焦点与待拍板摘要）。"""
+    path = base_dir / "assistant.json"
+    if not path.exists():
+        return None
+    try:
+        return json.loads(path.read_text())
+    except Exception as e:
+        issue("assistant", path.name, f"{type(e).__name__}: {e}")
+        return None
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--probe", action="store_true", help="probe common web ports on online devices")
@@ -416,6 +428,7 @@ def main():
         "bookmarks": notes(Path(args.out).resolve().parent, manual.get("notes_group") or "Notes", self_dev["name"]) + manual.get("bookmarks", []),
         "navigation": manual.get("navigation") or {},
         "blueprint": manual.get("blueprint"),
+        "assistant": assistant_brief(Path(args.out).resolve().parent),
         "start_grouped": manual.get("start_grouped") is True,
         "start": manual.get("start"),         # 手机开始屏幕固定的磁贴；不写则显示全部
         "accent": manual.get("accent", ""),   # 手机开始屏幕的主题色

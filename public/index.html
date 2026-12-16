@@ -265,19 +265,38 @@
   }
   .dock-label { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--faint); }
 
-  /* ── Left Wing: Pocket Bot Proactive Message Board ── */
-  .bot-board {
-    position: fixed; left: clamp(20px, 2.8vw, 42px); top: clamp(92px, 14vh, 148px);
-    width: clamp(216px, 17.5vw, 264px); z-index: 2;
+  /* ── Symmetrical Left & Right Wings (Wide Desktop >= 1280px, Grid below) ── */
+  .wings {
+    width: 100%; max-width: 840px; margin: 22px auto 0;
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px;
+    text-align: left;
+  }
+  .wing-card {
     background: var(--surface);
     border: 1px solid var(--glass-edge);
     border-radius: 18px; padding: 14px 15px;
     backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%);
     box-shadow: inset 0 1px 0 var(--glass-edge), var(--shadow);
     display: flex; flex-direction: column; gap: 10px; text-align: left;
-    transition: transform .2s ease, border-color .2s ease;
+    transition: border-color .2s ease;
   }
-  .bot-board:hover { border-color: var(--line-strong); }
+  .wing-card:hover { border-color: var(--line-strong); }
+  @media (min-width: 1280px) {
+    .wings { display: contents; }
+    .bot-board {
+      position: fixed; left: clamp(20px, 2.6vw, 42px); top: clamp(90px, 13.5vh, 142px);
+      width: clamp(224px, 17vw, 266px); z-index: 2;
+      max-height: calc(100vh - 160px); overflow-y: auto; overscroll-behavior: contain;
+    }
+    .pulse-board {
+      position: fixed; right: clamp(20px, 2.6vw, 42px); top: clamp(90px, 13.5vh, 142px);
+      width: clamp(224px, 17vw, 266px); z-index: 2;
+      max-height: calc(100vh - 160px); overflow-y: auto; overscroll-behavior: contain;
+    }
+  }
+  @media (max-width: 720px) {
+    .wings { grid-template-columns: 1fr; }
+  }
   .bb-head {
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
     font-size: 10.5px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
@@ -288,24 +307,52 @@
     width: 7px; height: 7px; border-radius: 50%; background: #FF5A26;
     box-shadow: 0 0 8px rgba(255, 90, 38, .55);
   }
+  .bb-led.ok { background: var(--ok); box-shadow: 0 0 8px rgba(47, 133, 90, .45); }
   .bb-time { font-size: 10px; color: var(--faint); letter-spacing: .04em; }
   .bb-list { display: flex; flex-direction: column; gap: 8px; }
   .bb-item {
     padding: 9px 11px; border-radius: 12px;
     background: var(--surface-soft); border: 1px solid var(--line);
-    font-size: 12px; line-height: 1.5; color: var(--fg);
+    font-size: 12px; line-height: 1.48; color: var(--fg);
   }
+  .bb-item-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 3px; }
   .bb-tag {
     display: inline-block; font-size: 9.5px; font-weight: 600; letter-spacing: .08em;
-    text-transform: uppercase; color: var(--muted); margin-bottom: 3px;
+    text-transform: uppercase; color: var(--muted);
   }
+  .bb-del { font-size: 11px; color: var(--faint); padding: 0 3px; line-height: 1; }
+  .bb-del:hover { color: var(--fg); }
   .bb-item.warn { border-color: rgba(234, 88, 12, .28); }
   .bb-item.warn .bb-tag { color: #EA580C; }
-  @media (max-width: 1240px) {
-    .bot-board {
-      position: static; width: 100%; max-width: 600px; margin: 18px auto 0;
-    }
+  .bb-item.memo { border-color: rgba(99, 102, 241, .28); }
+  .bb-item.memo .bb-tag { color: #6366F1; }
+
+  /* Right Wing: Live Telemetry & Quick Launch */
+  .pl-metric {
+    display: block; padding: 9px 11px; border-radius: 12px;
+    background: var(--surface-soft); border: 1px solid var(--line);
+    transition: border-color .15s, background .15s;
   }
+  .pl-metric:hover { border-color: var(--line-strong); background: var(--surface-strong); }
+  .pl-name {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 3px;
+  }
+  .pl-val { font-size: 13px; font-weight: 600; color: var(--fg); line-height: 1.35; }
+  .pl-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .pl-quick-label {
+    font-size: 9.5px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--faint); margin-top: 2px;
+  }
+  .pl-quick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .pl-btn {
+    display: flex; align-items: center; gap: 6px; padding: 7px 9px; border-radius: 10px;
+    background: var(--surface-soft); border: 1px solid var(--line);
+    font-size: 11.5px; font-weight: 500; color: var(--fg);
+    min-width: 0; transition: border-color .15s, background .15s;
+  }
+  .pl-btn:hover { border-color: var(--line-strong); background: var(--surface-strong); }
+  .pl-btn span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   .toast {
     position: fixed; left: 50%; bottom: 24px; z-index: 60;
@@ -370,7 +417,11 @@
     <nav class="caps" id="caps" aria-label="Domains"></nav>
 
     <section class="sheet" id="sheet" aria-live="polite"></section>
-    <aside class="bot-board" id="bot-board" aria-label="Pocket Bot Notes"></aside>
+
+    <div class="wings">
+      <aside class="wing-card bot-board" id="bot-board" aria-label="Pocket Bot Notes"></aside>
+      <aside class="wing-card pulse-board" id="pulse-board" aria-label="Live Pulse"></aside>
+    </div>
   </main>
 
   <footer class="foot">
@@ -386,15 +437,19 @@ if (typeof location !== 'undefined' && !location.pathname.endsWith('/') && !loca
 
 const I18N = {
   zh: {
-    search: '键入名称直达服务或设备…',
+    search: '搜服务或直接回车记一条闪念…',
     preview: '测试版',
     close: '收起',
-    empty: '暂无匹配项',
+    empty: '暂无匹配服务 — 按回车交给小机记成一条闪念',
+    memoSaved: '已存入左侧小机留言板',
+    memoTag: '闪念',
     copied: ip => `已复制 ${ip}`,
     online: '在线',
     offline: '离线',
     boardTitle: '小机留言',
-    boardTags: { rhythm: '此刻', health: '私网脉搏', live: '动态', focus: '关注' },
+    pulseTitle: '实时脉搏',
+    pulseQuick: '常用直达',
+    boardTags: { rhythm: '此刻', health: '私网脉搏', nous: 'Nous 主线', decide: '待你拍板', focus: '关注' },
     boardRhythm: hr => hr >= 23 || hr < 5
       ? '已经很晚了，今天的事先放一放，明天我再接着帮你盯着。'
       : hr < 11
@@ -420,15 +475,19 @@ const I18N = {
     names: { daily: '日常', markets: '市场', library: '书房', home: '生活', systems: '工程', nodes: '设备' },
   },
   en: {
-    search: 'Type to jump to any service or node…',
+    search: 'Jump to a service, or press Enter to drop a note…',
     preview: 'PREVIEW',
     close: 'Close',
-    empty: 'No matching entries',
+    empty: 'No matching service — press Enter to save as a Pocket Note',
+    memoSaved: 'Saved to Pocket Note',
+    memoTag: 'Note',
     copied: ip => `Copied ${ip}`,
     online: 'online',
     offline: 'offline',
     boardTitle: 'POCKET NOTE',
-    boardTags: { rhythm: 'Now', health: 'Tailnet', live: 'Live', focus: 'Focus' },
+    pulseTitle: 'LIVE PULSE',
+    pulseQuick: 'Quick Launch',
+    boardTags: { rhythm: 'Now', health: 'Tailnet', nous: 'Nous Focus', decide: 'Decide', focus: 'Focus' },
     boardRhythm: hr => hr >= 23 || hr < 5
       ? 'It is late. Everything is quiet here — wrap up and get some rest.'
       : hr < 11
@@ -627,6 +686,22 @@ function renderWall() {
   }).join('');
 }
 
+function loadMemos() {
+  try { return JSON.parse(localStorage.getItem('atrium-memos') || '[]').slice(0, 5); } catch { return []; }
+}
+function saveMemo(text) {
+  const clean = text.replace(/^[>＞!！]\s*|^记\s+/, '').trim();
+  if (!clean) return;
+  const now = new Date();
+  const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  const list = [{ id: Date.now(), text: clean, time: hhmm }, ...loadMemos()].slice(0, 5);
+  try { localStorage.setItem('atrium-memos', JSON.stringify(list)); } catch {}
+}
+function deleteMemo(id) {
+  const list = loadMemos().filter(m => String(m.id) !== String(id));
+  try { localStorage.setItem('atrium-memos', JSON.stringify(list)); } catch {}
+}
+
 function renderBoard() {
   const board = $('bot-board');
   if (!board || !state.data) return;
@@ -640,35 +715,82 @@ function renderBoard() {
   const onNames = onlineDevs.slice(0, 2).map(d => d.name).join(' · ') || `${onlineDevs.length}`;
   const allEntries = BUILDINGS.filter(b => b.id !== 'nodes').flatMap(b => state.buckets[b.id] || []);
   const down = allEntries.filter(x => !x.up);
+  const asst = state.data.assistant || {};
+  const memos = loadMemos();
 
   const items = [];
-  items.push({ tag: t.boardTags.rhythm, text: t.boardRhythm(hr), warn: false });
+  memos.slice(0, 2).forEach(m => {
+    items.push({ tag: `${t.memoTag} · ${m.time}`, text: m.text, cls: 'memo', memoId: m.id });
+  });
 
-  if (down.length) {
-    const names = down.slice(0, 2).map(x => x.name).join('、');
-    items.push({ tag: t.boardTags.health, text: t.boardHealthWarn(names, onlineDevs.length), warn: true });
+  if (asst.focus) {
+    items.push({ tag: t.boardTags.nous, text: asst.focus, cls: '' });
   } else {
-    items.push({ tag: t.boardTags.health, text: t.boardHealthOk(onNames, allEntries.length), warn: false });
+    items.push({ tag: t.boardTags.rhythm, text: t.boardRhythm(hr), cls: '' });
   }
 
-  const liveSvc = (state.data.services || []).find(s => s.live && s.live.text);
-  const focusText = state.data.blueprint && state.data.blueprint.focus;
-  if (liveSvc) {
-    items.push({ tag: t.boardTags.live, text: t.boardLive(liveSvc.name, liveSvc.live.text), warn: false });
-  } else if (focusText) {
-    items.push({ tag: t.boardTags.focus, text: focusText, warn: false });
+  if (asst.pending && asst.pending.length) {
+    items.push({ tag: `${t.boardTags.decide} · ${asst.pending.length}`, text: asst.pending[0], cls: 'warn' });
+  } else if (down.length) {
+    const names = down.slice(0, 2).map(x => x.name).join('、');
+    items.push({ tag: t.boardTags.health, text: t.boardHealthWarn(names, onlineDevs.length), cls: 'warn' });
   } else {
-    items.push({ tag: t.boardTags.focus, text: t.boardTip, warn: false });
+    items.push({ tag: t.boardTags.health, text: t.boardHealthOk(onNames, allEntries.length), cls: '' });
+  }
+
+  if (items.length < 3) {
+    items.push({ tag: t.boardTags.rhythm, text: t.boardRhythm(hr), cls: '' });
   }
 
   board.innerHTML = `<div class="bb-head">
       <span class="bb-head-l"><i class="bb-led"></i>${esc(t.boardTitle)}</span>
       <span class="bb-time mono">${esc(hhmm)}</span>
     </div>
-    <div class="bb-list">${items.map(it => `<div class="bb-item${it.warn ? ' warn' : ''}">
-      <div class="bb-tag mono">${esc(it.tag)}</div>
+    <div class="bb-list">${items.slice(0, 4).map(it => `<div class="bb-item${it.cls ? ' ' + it.cls : ''}">
+      <div class="bb-item-top">
+        <span class="bb-tag mono">${esc(it.tag)}</span>
+        ${it.memoId ? `<button type="button" class="bb-del" data-del-memo="${it.memoId}" title="Dismiss">×</button>` : ''}
+      </div>
       <div>${esc(it.text)}</div>
     </div>`).join('')}</div>`;
+}
+
+function renderPulse() {
+  const pulse = $('pulse-board');
+  if (!pulse || !state.data) return;
+  const t = T();
+  const svcs = state.data.services || [];
+  const liveSvcs = svcs.filter(s => Array.isArray(s.live) ? s.live.length : (s.live && s.live.text));
+  const picks = [];
+  const seen = new Set();
+  for (const dom of ['daily', 'markets', 'systems']) {
+    for (const it of (state.buckets[dom] || [])) {
+      if (it.up && it.url && !seen.has(it.url) && picks.length < 4) {
+        seen.add(it.url);
+        picks.push(it);
+      }
+    }
+  }
+
+  const metricsHtml = liveSvcs.map(s => {
+    const arr = Array.isArray(s.live) ? s.live : [s.live.text];
+    return `<a class="pl-metric" href="${esc(s.url)}" target="_blank" rel="noopener">
+      <div class="pl-name"><span>${esc(s.name)}</span><i class="dot ${s.up === false ? 'off' : ''}"></i></div>
+      <div class="pl-val">${esc(arr[0] || '')}</div>
+      ${arr[1] ? `<div class="pl-sub mono">${esc(arr.slice(1).join(' · '))}</div>` : ''}
+    </a>`;
+  }).join('');
+
+  const quickHtml = picks.length ? `<div class="pl-quick-label mono">${esc(t.pulseQuick)}</div>
+    <div class="pl-quick">${picks.map(it => `<a class="pl-btn" href="${esc(it.url)}" target="_blank" rel="noopener">
+      <i class="dot"></i><span>${esc(it.name)}</span>
+    </a>`).join('')}</div>` : '';
+
+  pulse.innerHTML = `<div class="bb-head">
+      <span class="bb-head-l"><i class="bb-led ok"></i>${esc(t.pulseTitle)}</span>
+      <span class="bb-time mono">${liveSvcs.length} LIVE</span>
+    </div>
+    <div class="bb-list">${metricsHtml}${quickHtml}</div>`;
 }
 
 function renderUI() {
@@ -680,6 +802,7 @@ function renderUI() {
   renderBot();
   renderWall();
   renderBoard();
+  renderPulse();
 
   const devs = (state.data && state.data.devices) || [];
   const on = devs.filter(d => d.online).length;
@@ -812,6 +935,12 @@ function bindEvents() {
       renderUI();
       return;
     }
+    const delMemo = e.target.closest && e.target.closest('[data-del-memo]');
+    if (delMemo && delMemo.dataset.delMemo) {
+      deleteMemo(delMemo.dataset.delMemo);
+      renderBoard();
+      return;
+    }
     const copy = e.target.closest && e.target.closest('[data-copy]');
     if (copy && copy.dataset.copy) {
       const val = copy.dataset.copy;
@@ -834,7 +963,33 @@ function bindEvents() {
     bindEvents._bt = setTimeout(() => { state.happy = false; renderBot(); }, 1100);
   });
 
-  if ($('q')) $('q').addEventListener('input', e => { state.query = e.target.value; renderUI(); });
+  if ($('q')) {
+    $('q').addEventListener('input', e => { state.query = e.target.value; renderUI(); });
+    $('q').addEventListener('keydown', e => {
+      if (e.key !== 'Enter') return;
+      const raw = state.query.trim();
+      if (!raw) return;
+      e.preventDefault();
+      const t = T();
+      const forceMemo = /^[>＞!！]|^记\s+/.test(raw);
+      const q = raw.toLowerCase();
+      const all = BUILDINGS.flatMap(b => state.buckets[b.id] || []);
+      const hits = forceMemo ? [] : all.filter(it => `${it.name} ${it.sub} ${t.names[it.domain]}`.toLowerCase().includes(q));
+      if (hits.length && hits[0].url) {
+        window.open(hits[0].url, '_blank', 'noopener');
+        return;
+      }
+      saveMemo(raw);
+      state.query = '';
+      $('q').value = '';
+      if (initAmbientBg.triggerPulse) initAmbientBg.triggerPulse();
+      state.happy = true;
+      renderUI();
+      showToast(t.memoSaved);
+      clearTimeout(bindEvents._bt);
+      bindEvents._bt = setTimeout(() => { state.happy = false; renderBot(); }, 1100);
+    });
+  }
   if ($('lang-btn')) $('lang-btn').addEventListener('click', () => {
     state.lang = state.lang === 'zh' ? 'en' : 'zh';
     try { localStorage.setItem('atrium-lang', state.lang); } catch {}
