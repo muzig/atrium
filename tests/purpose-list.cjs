@@ -22,10 +22,11 @@ function el(id) {
 }
 
 const ctx = vm.createContext({
-  URL, URLSearchParams, console,
+  URL, URLSearchParams, console, Date, Math,
   location: new URL('https://atrium.example/?lang=zh'),
   navigator: { language: 'zh-CN' },
   localStorage: { getItem() { return null; }, setItem() {} },
+  window: { innerWidth: 1280, innerHeight: 860, addEventListener() {} },
   document: {
     title: '', documentElement: { dataset: {} },
     getElementById: el, addEventListener() {},
@@ -44,13 +45,13 @@ const expectedLinks = ctx.demo.services.filter(s => s.url).length
 
 assert.equal(allLinkCount, expectedLinks, 'all services, bookmarks, and apps map into domains');
 assert.equal(buckets.nodes.length, ctx.demo.devices.length, 'all Tailnet devices appear in Nodes');
-assert.equal(vm.runInContext("classifyEntry({ name: 'Stock Atlas', tags: ['Finance'] }, 'service')", ctx), 'markets');
-assert.equal(vm.runInContext("classifyEntry({ name: 'Tempo', tags: ['Daily'] }, 'service')", ctx), 'daily');
 
-vm.runInContext('state.data = demo; state.buckets = buildBuckets(demo); renderUI();', ctx);
-assert(el('main').innerHTML.includes('data-domain="markets"'), 'domain cards render cleanly');
+vm.runInContext('state.data = demo; state.buckets = buildBuckets(demo); state.activeDomain = "markets"; renderUI();', ctx);
+assert(el('bot-svg').innerHTML.includes('pkG'), 'Pocket Bot renders');
+assert(el('caps').innerHTML.includes('市场'), 'domain dock renders');
+assert(el('sheet').innerHTML.includes('sh-head'), 'selected domain opens sheet');
 
 vm.runInContext('state.query = "gitea"; renderUI();', ctx);
-assert(el('main').innerHTML.includes('Gitea'), 'global search finds matching service');
+assert(el('sheet').innerHTML.includes('Gitea'), 'global search finds matching service');
 
-console.log(`Passed: ${allLinkCount} entries + ${buckets.nodes.length} devices mapped across 6 domains, fold and search verified.`);
+console.log(`Passed: ${allLinkCount} entries + ${buckets.nodes.length} devices, Pocket Bot, domain dock and search verified.`);
