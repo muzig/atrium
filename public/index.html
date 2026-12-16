@@ -104,8 +104,8 @@
 
   .shell {
     position: relative; z-index: 1;
-    min-height: 100vh; min-height: 100dvh; max-width: 1360px; margin: 0 auto;
-    padding: max(28px, env(safe-area-inset-top)) clamp(20px, 4vw, 48px) max(32px, env(safe-area-inset-bottom));
+    min-height: 100vh; min-height: 100dvh; max-width: 1240px; margin: 0 auto;
+    padding: max(28px, env(safe-area-inset-top)) clamp(20px, 3.5vw, 40px) max(32px, env(safe-area-inset-bottom));
     display: flex; flex-direction: column;
   }
 
@@ -134,9 +134,16 @@
   }
   .ctrl-btn:hover { border-color: var(--line-strong); color: var(--fg); }
 
-  /* ── First Layer: Pocket Bot Resident Presence ── */
+  /* ── Unified 3-Column Spatial Stage (zero chasm between wings and hero) ── */
+  .stage {
+    margin: clamp(28px, 6.5vh, 72px) auto 0; width: 100%;
+    display: grid;
+    grid-template-columns: 256px minmax(0, 1fr) 256px;
+    gap: 24px; align-items: start;
+    padding-bottom: 32px;
+  }
   .presence {
-    margin: clamp(20px, 5.5vh, 62px) 0 0; padding-bottom: 32px;
+    min-width: 0;
     display: flex; flex-direction: column; align-items: center; text-align: center;
   }
   .bot-stage {
@@ -280,41 +287,32 @@
   }
   .dock-label { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--faint); }
 
-  /* ── Symmetrical Left & Right Wings (Wide Desktop >= 1280px, Grid below) ── */
-  .wings {
-    width: 100%; max-width: 840px; margin: 22px auto 0;
-    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px;
-    text-align: left;
-  }
+  /* ── Cohesive Left & Right Wing Cards (locked to stage grid, subtle VisionOS tilt) ── */
   .wing-card {
+    margin-top: 28px;
     background: var(--surface);
     border: 1px solid var(--glass-edge);
     border-radius: 20px; padding: 15px 16px;
     backdrop-filter: blur(26px) saturate(185%); -webkit-backdrop-filter: blur(26px) saturate(185%);
     box-shadow: inset 0 1px 1px var(--glass-edge), var(--shadow);
     display: flex; flex-direction: column; gap: 10px; text-align: left;
-    transition: transform .32s cubic-bezier(.22, 1, .36, 1), border-color .2s ease, box-shadow .32s ease;
+    transition: transform .32s cubic-bezier(.22, 1, .36, 1), border-color .2s ease;
   }
   .wing-card:hover { border-color: var(--line-strong); }
-  @media (min-width: 1280px) {
-    .wings { display: contents; }
-    .bot-board {
-      position: fixed; left: clamp(24px, 3vw, 48px); top: clamp(104px, 16vh, 164px);
-      width: clamp(232px, 17.5vw, 272px); z-index: 2;
-      max-height: calc(100vh - 180px); overflow-y: auto; overscroll-behavior: contain;
-      transform: perspective(1100px) rotateY(7deg); transform-origin: left center;
+  .bot-board { transform: perspective(1200px) rotateY(3.5deg); transform-origin: right center; }
+  .bot-board:hover { transform: perspective(1200px) rotateY(0deg) translateY(-2px); }
+  .pulse-board { transform: perspective(1200px) rotateY(-3.5deg); transform-origin: left center; }
+  .pulse-board:hover { transform: perspective(1200px) rotateY(0deg) translateY(-2px); }
+  @media (max-width: 1120px) {
+    .stage {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      max-width: 760px; gap: 18px;
     }
-    .bot-board:hover { transform: perspective(1100px) rotateY(0deg) translateY(-3px); }
-    .pulse-board {
-      position: fixed; right: clamp(24px, 3vw, 48px); top: clamp(104px, 16vh, 164px);
-      width: clamp(232px, 17.5vw, 272px); z-index: 2;
-      max-height: calc(100vh - 180px); overflow-y: auto; overscroll-behavior: contain;
-      transform: perspective(1100px) rotateY(-7deg); transform-origin: right center;
-    }
-    .pulse-board:hover { transform: perspective(1100px) rotateY(0deg) translateY(-3px); }
+    .presence { grid-column: 1 / -1; order: -1; }
+    .wing-card { margin-top: 0; transform: none !important; }
   }
-  @media (max-width: 720px) {
-    .wings { grid-template-columns: 1fr; }
+  @media (max-width: 680px) {
+    .stage { grid-template-columns: 1fr; margin-top: clamp(14px, 3vh, 28px); }
   }
   .bb-head {
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -427,29 +425,30 @@
     </div>
   </header>
 
-  <main class="presence">
-    <div class="bot-stage" id="bot-stage" role="button" tabindex="0" aria-label="Atrium Pocket Bot">
-      <svg class="bot-svg" id="bot-svg" viewBox="0 0 108 108"></svg>
-    </div>
+  <div class="stage">
+    <aside class="wing-card bot-board" id="bot-board" aria-label="Pocket Bot Notes"></aside>
 
-    <div class="agent-tag mono" id="agent-tag">ATRIUM POCKET · READY</div>
-    <h1 class="agent-voice" id="agent-voice"></h1>
-    <div class="agent-sub" id="agent-sub"></div>
+    <main class="presence">
+      <div class="bot-stage" id="bot-stage" role="button" tabindex="0" aria-label="Atrium Pocket Bot">
+        <svg class="bot-svg" id="bot-svg" viewBox="0 0 108 108"></svg>
+      </div>
 
-    <label class="ask-box">
-      <input id="q" type="search" autocomplete="off">
-      <span class="kbd mono">/</span>
-    </label>
+      <div class="agent-tag mono" id="agent-tag">ATRIUM POCKET · READY</div>
+      <h1 class="agent-voice" id="agent-voice"></h1>
+      <div class="agent-sub" id="agent-sub"></div>
 
-    <nav class="caps" id="caps" aria-label="Domains"></nav>
+      <label class="ask-box">
+        <input id="q" type="search" autocomplete="off">
+        <span class="kbd mono">/</span>
+      </label>
 
-    <section class="sheet" id="sheet" aria-live="polite"></section>
+      <nav class="caps" id="caps" aria-label="Domains"></nav>
 
-    <div class="wings">
-      <aside class="wing-card bot-board" id="bot-board" aria-label="Pocket Bot Notes"></aside>
-      <aside class="wing-card pulse-board" id="pulse-board" aria-label="Live Pulse"></aside>
-    </div>
-  </main>
+      <section class="sheet" id="sheet" aria-live="polite"></section>
+    </main>
+
+    <aside class="wing-card pulse-board" id="pulse-board" aria-label="Live Pulse"></aside>
+  </div>
 
   <footer class="foot">
     <span class="dock-label mono" id="dock-label"></span>
