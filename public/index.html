@@ -57,13 +57,18 @@
     pointer-events: none; display: block;
   }
 
-  /* ── Ambient Spatial Glass Squircle Wall (SF-style minimal glyphs, clean center) ── */
+  /* ── 3D Perspective Spatial Horizon Wall (Apple VisionOS Floor Ribbon) ── */
+  .wall-stage {
+    position: fixed; left: 0; right: 0; bottom: 0; height: 52vh; z-index: 0;
+    pointer-events: none; overflow: hidden;
+    perspective: 760px; perspective-origin: 50% 0%;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.45) 32%, rgba(0,0,0,0.92) 76%, transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.45) 32%, rgba(0,0,0,0.92) 76%, transparent 100%);
+  }
   .wall {
-    position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
-    display: flex; flex-direction: column; justify-content: space-between; gap: 26px;
-    padding: 68px 0 46px;
-    -webkit-mask-image: radial-gradient(ellipse 38% 46% at 50% 34%, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 58%, rgba(0,0,0,0.42) 80%, rgba(0,0,0,0.92) 100%);
-    mask-image: radial-gradient(ellipse 38% 46% at 50% 34%, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 58%, rgba(0,0,0,0.42) 80%, rgba(0,0,0,0.92) 100%);
+    position: absolute; left: -12%; right: -12%; top: 8%; bottom: -18%;
+    display: flex; flex-direction: column; justify-content: center; gap: 22px;
+    transform: rotateX(34deg); transform-origin: 50% 0%;
   }
   .wall-row {
     display: flex; width: max-content; gap: 22px;
@@ -71,27 +76,27 @@
     animation: marquee var(--dur, 72s) linear infinite;
   }
   .wall-row.rev { animation-direction: reverse; }
-  .wall-row.far { filter: blur(1.2px); opacity: .72; }
+  .wall-row.far { filter: blur(1.4px); opacity: .66; }
   @keyframes marquee {
     from { transform: translate3d(0, 0, 0); }
     to   { transform: translate3d(-50%, 0, 0); }
   }
   .sq {
-    width: 78px; height: 78px; border-radius: 22px; flex: none;
-    background: linear-gradient(145deg, rgba(255,255,255,.72), rgba(255,255,255,.34));
-    border: 1px solid rgba(255,255,255,.82);
-    box-shadow: inset 0 1px 1px rgba(255,255,255,.95), 0 10px 28px rgba(30, 40, 80, .06);
+    width: 86px; height: 86px; border-radius: 24px; flex: none;
+    background: linear-gradient(155deg, rgba(255,255,255,.80), rgba(255,255,255,.32));
+    border: 1px solid rgba(255,255,255,.86);
+    box-shadow: inset 0 1px 1px rgba(255,255,255,.95), 0 14px 30px rgba(30, 40, 80, .08);
     display: grid; place-items: center;
   }
   html[data-theme="dark"] .sq {
-    background: linear-gradient(145deg, rgba(255,255,255,.11), rgba(255,255,255,.03));
-    border-color: rgba(255,255,255,.16);
-    box-shadow: inset 0 1px 1px rgba(255,255,255,.18), 0 12px 30px rgba(0, 0, 0, .42);
+    background: linear-gradient(155deg, rgba(255,255,255,.12), rgba(255,255,255,.03));
+    border-color: rgba(255,255,255,.18);
+    box-shadow: inset 0 1px 1px rgba(255,255,255,.2), 0 16px 34px rgba(0, 0, 0, .48);
   }
   .sq svg {
-    width: 28px; height: 28px; stroke: currentColor; fill: none;
+    width: 30px; height: 30px; stroke: currentColor; fill: none;
     stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round;
-    opacity: .78;
+    opacity: .84;
   }
   a { color: inherit; text-decoration: none; }
   button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
@@ -135,9 +140,19 @@
     display: flex; flex-direction: column; align-items: center; text-align: center;
   }
   .bot-stage {
-    width: 112px; height: 112px; position: relative; cursor: pointer;
-    display: grid; place-items: center; margin-bottom: 16px;
+    width: 120px; height: 120px; position: relative; cursor: pointer;
+    display: grid; place-items: center; margin-bottom: 14px;
   }
+  .bot-stage::before {
+    content: ""; position: absolute; inset: -14px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,.78) 0%, rgba(167,139,250,.18) 46%, transparent 72%);
+    filter: blur(10px); pointer-events: none;
+    animation: halo 5.2s ease-in-out infinite;
+  }
+  html[data-theme="dark"] .bot-stage::before {
+    background: radial-gradient(circle, rgba(99,102,241,.36) 0%, rgba(56,189,248,.16) 48%, transparent 72%);
+  }
+  @keyframes halo { 0%, 100% { transform: scale(1); opacity: .78; } 50% { transform: scale(1.10); opacity: 1; } }
   .bot-svg {
     width: 104px; height: 104px; overflow: visible;
     animation: float 4.4s ease-in-out infinite;
@@ -274,25 +289,29 @@
   .wing-card {
     background: var(--surface);
     border: 1px solid var(--glass-edge);
-    border-radius: 18px; padding: 14px 15px;
-    backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%);
-    box-shadow: inset 0 1px 0 var(--glass-edge), var(--shadow);
+    border-radius: 20px; padding: 15px 16px;
+    backdrop-filter: blur(26px) saturate(185%); -webkit-backdrop-filter: blur(26px) saturate(185%);
+    box-shadow: inset 0 1px 1px var(--glass-edge), var(--shadow);
     display: flex; flex-direction: column; gap: 10px; text-align: left;
-    transition: border-color .2s ease;
+    transition: transform .32s cubic-bezier(.22, 1, .36, 1), border-color .2s ease, box-shadow .32s ease;
   }
   .wing-card:hover { border-color: var(--line-strong); }
   @media (min-width: 1280px) {
     .wings { display: contents; }
     .bot-board {
-      position: fixed; left: clamp(20px, 2.6vw, 42px); top: clamp(90px, 13.5vh, 142px);
-      width: clamp(224px, 17vw, 266px); z-index: 2;
-      max-height: calc(100vh - 160px); overflow-y: auto; overscroll-behavior: contain;
+      position: fixed; left: clamp(24px, 3vw, 48px); top: clamp(104px, 16vh, 164px);
+      width: clamp(232px, 17.5vw, 272px); z-index: 2;
+      max-height: calc(100vh - 180px); overflow-y: auto; overscroll-behavior: contain;
+      transform: perspective(1100px) rotateY(7deg); transform-origin: left center;
     }
+    .bot-board:hover { transform: perspective(1100px) rotateY(0deg) translateY(-3px); }
     .pulse-board {
-      position: fixed; right: clamp(20px, 2.6vw, 42px); top: clamp(90px, 13.5vh, 142px);
-      width: clamp(224px, 17vw, 266px); z-index: 2;
-      max-height: calc(100vh - 160px); overflow-y: auto; overscroll-behavior: contain;
+      position: fixed; right: clamp(24px, 3vw, 48px); top: clamp(104px, 16vh, 164px);
+      width: clamp(232px, 17.5vw, 272px); z-index: 2;
+      max-height: calc(100vh - 180px); overflow-y: auto; overscroll-behavior: contain;
+      transform: perspective(1100px) rotateY(-7deg); transform-origin: right center;
     }
+    .pulse-board:hover { transform: perspective(1100px) rotateY(0deg) translateY(-3px); }
   }
   @media (max-width: 720px) {
     .wings { grid-template-columns: 1fr; }
@@ -338,8 +357,16 @@
     display: flex; align-items: center; justify-content: space-between; gap: 6px;
     font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 3px;
   }
-  .pl-val { font-size: 13px; font-weight: 600; color: var(--fg); line-height: 1.35; }
-  .pl-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .pl-val { font-size: 13.5px; font-weight: 600; color: var(--fg); line-height: 1.35; }
+  .pl-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .pl-bar {
+    height: 5px; border-radius: 999px; margin-top: 6px; overflow: hidden;
+    background: var(--line);
+  }
+  .pl-bar > i {
+    display: block; height: 100%; border-radius: inherit;
+    background: linear-gradient(90deg, #34D399, #38BDF8);
+  }
   .pl-quick-label {
     font-size: 9.5px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase;
     color: var(--faint); margin-top: 2px;
@@ -385,7 +412,7 @@
 </head>
 <body>
 <canvas id="bg-canvas" aria-hidden="true"></canvas>
-<div class="wall" id="wall" aria-hidden="true"></div>
+<div class="wall-stage" aria-hidden="true"><div class="wall" id="wall"></div></div>
 
 <div class="shell">
   <header class="top">
@@ -774,9 +801,12 @@ function renderPulse() {
 
   const metricsHtml = liveSvcs.map(s => {
     const arr = Array.isArray(s.live) ? s.live : [s.live.text];
+    const pctMatch = String(arr[0] || '').match(/^(\d{1,3})%$/);
+    const pct = pctMatch ? Math.min(100, Math.max(0, Number(pctMatch[1]))) : null;
     return `<a class="pl-metric" href="${esc(s.url)}" target="_blank" rel="noopener">
       <div class="pl-name"><span>${esc(s.name)}</span><i class="dot ${s.up === false ? 'off' : ''}"></i></div>
       <div class="pl-val">${esc(arr[0] || '')}</div>
+      ${pct !== null ? `<div class="pl-bar"><i style="width:${pct}%"></i></div>` : ''}
       ${arr[1] ? `<div class="pl-sub mono">${esc(arr.slice(1).join(' · '))}</div>` : ''}
     </a>`;
   }).join('');
