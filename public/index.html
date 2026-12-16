@@ -243,9 +243,14 @@
     font-size: 12px; font-weight: 600; color: var(--muted);
   }
   .sh-list {
-    max-height: min(50vh, 420px); overflow-y: auto; overscroll-behavior: contain;
     display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 12px;
   }
+  .sh-list.dense {
+    grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 8px;
+  }
+  .sh-list.dense .sh-row { padding: 6px 9px; border-radius: 8px; }
+  .sh-list.dense .sh-name { font-size: 12.5px; }
+  .sh-list.dense .sh-sub { display: none; }
   .sh-row {
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
     padding: 9px 11px; border-radius: 10px; text-align: left; width: 100%;
@@ -389,7 +394,8 @@
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
   @media (max-width: 720px) {
-    .sh-list { grid-template-columns: 1fr; }
+    .sh-list, .sh-list.dense { grid-template-columns: 1fr; }
+    .sh-list.dense .sh-sub { display: block; }
   }
   @media (max-width: 640px) {
     .shell { padding: max(18px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom)); }
@@ -397,7 +403,6 @@
     .presence { margin: clamp(12px, 3vh, 28px) 0 0; padding-bottom: 24px; }
     .bot-stage { width: 92px; height: 92px; margin-bottom: 12px; }
     .bot-svg { width: 86px; height: 86px; }
-    .sh-list { max-height: min(42vh, 300px); }
     .kbd { display: none; }
     .sq { width: 58px; height: 58px; border-radius: 17px; }
     .sq svg { width: 22px; height: 22px; }
@@ -658,13 +663,14 @@ function renderBot() {
 
 function renderRow(item) {
   const t = T();
+  const tip = item.sub ? ` title="${esc(item.name + ' · ' + item.sub)}"` : '';
   if (item.kind === 'device') {
-    return `<button type="button" class="sh-row" data-copy="${esc(item.ip || item.dns)}">
+    return `<button type="button" class="sh-row" data-copy="${esc(item.ip || item.dns)}"${tip}>
       <div class="sh-main"><div class="sh-name">${esc(item.name)}</div><div class="sh-sub mono">${esc(item.sub)}</div></div>
       <span class="sh-r mono"><i class="dot ${item.up ? '' : 'off'}"></i>${esc(item.up ? t.online : t.offline)}</span>
     </button>`;
   }
-  return `<a class="sh-row" href="${esc(item.url)}" target="_blank" rel="noopener">
+  return `<a class="sh-row" href="${esc(item.url)}" target="_blank" rel="noopener"${tip}>
     <div class="sh-main"><div class="sh-name">${esc(item.name)}</div>${item.sub ? `<div class="sh-sub">${esc(item.sub)}</div>` : ''}</div>
     <span class="sh-r"><i class="dot ${item.up ? '' : 'off'}"></i>↗</span>
   </a>`;
@@ -880,9 +886,10 @@ function renderUI() {
   if (q) {
     const all = BUILDINGS.flatMap(b => state.buckets[b.id] || []);
     const hits = all.filter(it => `${it.name} ${it.sub} ${t.names[it.domain]}`.toLowerCase().includes(q));
+    const dense = hits.length > 10 ? ' dense' : '';
     sheet.innerHTML = `<div class="sheet-clip"><div class="sheet-card">
       <div class="sh-head"><span>“${esc(state.query.trim())}” · ${hits.length}</span><button type="button" data-close="1">${esc(t.close)}</button></div>
-      <div class="sh-list">${hits.length ? hits.slice(0, 30).map(renderRow).join('') : `<div class="sh-empty">${esc(t.empty)}</div>`}</div>
+      <div class="sh-list${dense}">${hits.length ? hits.slice(0, 36).map(renderRow).join('') : `<div class="sh-empty">${esc(t.empty)}</div>`}</div>
     </div></div>`;
     sheet.classList.add('open');
     return;
@@ -890,9 +897,10 @@ function renderUI() {
 
   if (state.activeDomain) {
     const list = state.buckets[state.activeDomain] || [];
+    const dense = list.length > 10 ? ' dense' : '';
     sheet.innerHTML = `<div class="sheet-clip"><div class="sheet-card">
       <div class="sh-head"><span>${esc(t.names[state.activeDomain])} · ${list.length}</span><button type="button" data-close="1">${esc(t.close)}</button></div>
-      <div class="sh-list">${list.length ? list.map(renderRow).join('') : `<div class="sh-empty">${esc(t.empty)}</div>`}</div>
+      <div class="sh-list${dense}">${list.length ? list.map(renderRow).join('') : `<div class="sh-empty">${esc(t.empty)}</div>`}</div>
     </div></div>`;
     sheet.classList.add('open');
   } else {
