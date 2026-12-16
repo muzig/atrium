@@ -300,6 +300,8 @@
   #settings-body.in { animation: sheet-in .28s var(--metro); }
   @keyframes sheet-in { from { opacity: 0; transform: translateX(12px); } }
 
+  .brand { margin: 14px 0 0; font: 600 12px/1 var(--font); letter-spacing: .16em; text-transform: uppercase; color: var(--fg); }
+  .brand + #blueprint { margin-top: 10px; }
   #blueprint { margin: 28px 0 0; overflow-wrap: anywhere; }
   .current-focus h2 { color: var(--fg-2); font: 400 13px/1.5 var(--font); margin: 0 0 6px; }
   .current-focus p { font: 300 clamp(26px, 3vw, 44px)/1.15 var(--font); margin: 0 0 20px; }
@@ -323,6 +325,7 @@
 <div class="wrap">
   <div class="start" id="start">
     <div class="tray"><span id="tray-l"></span><span class="tray-r"><select id="device"><option value="auto"></option><option value="phone"></option><option value="duo"></option></select><b id="clock"></b></span></div>
+    <header class="brand" id="brand" hidden></header>
     <section id="blueprint" hidden></section>
     <main id="main" class="groups" aria-busy="true">
       <div class="group"><div class="grid"><div class="tile w skel"></div><div class="tile m skel"></div></div></div>
@@ -1259,6 +1262,8 @@ function load() {
       setLang(data.lang);
       if (PALETTE.includes(data.accent)) document.documentElement.style.setProperty('--accent', `var(--${data.accent})`);
       document.title = data.channel === 'preview' ? `[${T.previewMark}] ${data.title}` : data.title;
+      const brand = $('brand');
+      if (brand && data.title) { brand.textContent = data.title; brand.hidden = false; }
       const bars = Math.ceil(data.devices.filter(d => d.online).length / Math.max(data.devices.length, 1) * 5);
       $('tray-l').innerHTML = (data.channel === 'preview' ? `<span class="chan">${esc(T.previewMark)}</span>` : '') + `<span class="sig" aria-hidden="true">${[1, 2, 3, 4, 5].map(i =>
         `<i class="${i <= bars ? 'on' : ''}" style="height:${i * 20}%"></i>`).join('')}</span>${esc(data.tailnet)}`;
