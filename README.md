@@ -4,7 +4,7 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · **[Live demo](https://muzig.github.io/atrium/)** — best on a phone
 
-A start page for your [Tailscale](https://tailscale.com) network — every device and every self-hosted service on one Metro-style screen — **plus a free, private dev loop**: ask Claude to change the code from your phone, and refresh the browser on the same phone to see it live.
+**Atrium** is your personal digital atrium and Metro-style start page — bringing your current focus, life domains, [Tailscale](https://tailscale.com) devices, and self-hosted services onto one screen, **plus a free, private dev loop**: ask Claude to change the code from your phone, and refresh the browser on the same phone to see it live.
 
 <p align="center">
   <img src="docs/screenshots/desktop.png" alt="Atrium on a computer, dual-screen mode" width="100%">

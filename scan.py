@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate data.json for the Tailnet homepage.
+"""Generate data.json for Atrium.
 
 Sources (merged, de-duplicated by URL):
   1. tailscale status --json        -> device list + online state

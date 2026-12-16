@@ -4,7 +4,7 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · **[在线演示](https://muzig.github.io/atrium/)**（建议用手机打开）
 
-[Tailscale](https://tailscale.com) 内网主页：一屏 Metro 风格磁贴列出 tailnet 里的所有设备和自建服务。**同时也是一套免费、私有的开发闭环**：在手机上让 Claude 改代码，再用同一部手机刷新浏览器，立刻看到效果。
+**Atrium** 是你的个人数字中庭与 Metro 风格起始页——一屏收束当下重心、长期领域、[Tailscale](https://tailscale.com) 设备与所有自建服务，**同时也是一套免费、私有的开发闭环**：在手机上让 Claude 改代码，再用同一部手机刷新浏览器，立刻看到效果。
 
 <p align="center">
   <img src="docs/screenshots/desktop.png" alt="电脑端双屏模式" width="100%">
