@@ -551,6 +551,7 @@ function bindEvents() {
       state.query = '';
       if ($('q')) $('q').value = '';
       state.activeDomain = state.activeDomain === id ? '' : id;
+      if (initAmbientBg.triggerPulse) initAmbientBg.triggerPulse(e.clientX, e.clientY);
       renderUI();
       return;
     }
@@ -571,10 +572,10 @@ function bindEvents() {
     }
   });
 
-  if ($('bot-stage')) $('bot-stage').addEventListener('click', () => {
+  if ($('bot-stage')) $('bot-stage').addEventListener('click', e => {
     const st = $('bot-stage');
     st.classList.remove('hop'); void st.offsetWidth; st.classList.add('hop');
-    if (initAmbientBg.triggerPulse) initAmbientBg.triggerPulse();
+    if (initAmbientBg.triggerPulse) initAmbientBg.triggerPulse(e.clientX, e.clientY);
     state.happy = true;
     state.whisperIdx = (state.whisperIdx + 1) % T().whispers.length;
     renderUI();
@@ -633,67 +634,75 @@ function initAmbientBg() {
     uniform float u_pulse;
     uniform vec2 u_res;
     uniform vec2 u_mouse;
-
-    float wave(vec2 p, float t, float f, vec2 d) {
-      return sin(dot(p, d) * f + t);
-    }
+    uniform vec2 u_origin;
 
     void main() {
       vec2 asp = vec2(u_res.x / max(u_res.y, 1.0), 1.0);
       vec2 p = (v - 0.5) * asp;
-      vec2 m = (u_mouse - 0.5) * asp * 0.22;
-      float t = u_t * 0.22;
+      vec2 mPos = (u_mouse - 0.5) * asp;
+      vec2 m = mPos * 0.55;
+      float t = u_t * 0.68;
 
-      // Multi-layer Apple liquid-silk domain warp
-      vec2 q = p + m;
-      q.x += 0.28 * sin(p.y * 2.1 + t * 1.1) + 0.14 * cos(p.x * 1.7 - t * 0.8);
-      q.y += 0.24 * cos(p.x * 1.9 - t * 0.9) + 0.12 * sin(p.y * 2.4 + t * 1.2);
+      // Fluid Apple silk-ribbon domain warp with cursor refraction
+      float dMouse = length(p - mPos);
+      vec2 pull = normalize(p - mPos + 0.001) * exp(-dMouse * 2.6) * 0.16;
+
+      vec2 q = p + m * 0.45 - pull;
+      q.x += 0.34 * sin(p.y * 2.4 + t * 1.15) + 0.18 * cos(p.x * 2.0 - t * 0.85);
+      q.y += 0.30 * cos(p.x * 2.1 - t * 0.95) + 0.16 * sin(p.y * 2.6 + t * 1.25);
 
       vec2 r = q;
-      r.x += 0.20 * sin(q.y * 2.6 - t * 0.7 + 1.3);
-      r.y += 0.18 * cos(q.x * 2.3 + t * 0.85 + 2.1);
+      r.x += 0.24 * sin(q.y * 3.0 - t * 0.9 + 1.3);
+      r.y += 0.22 * cos(q.x * 2.7 + t * 1.05 + 2.1);
 
-      float s1 = 0.5 + 0.5 * sin(r.x * 2.3 + r.y * 1.4 + t * 0.9);
-      float s2 = 0.5 + 0.5 * cos(r.x * 1.8 - r.y * 2.4 - t * 0.75 + 1.1);
-      float s3 = 0.5 + 0.5 * sin((r.x - r.y) * 2.1 + t * 0.6 + 2.5);
-      float ribbon = pow(0.5 + 0.5 * sin(r.y * 3.8 + sin(r.x * 2.2 + t) * 1.4 - t * 0.6), 2.4);
+      float s1 = 0.5 + 0.5 * sin(r.x * 2.6 + r.y * 1.6 + t * 1.1);
+      float s2 = 0.5 + 0.5 * cos(r.x * 2.1 - r.y * 2.7 - t * 0.95 + 1.1);
+      float s3 = 0.5 + 0.5 * sin((r.x - r.y) * 2.4 + t * 0.8 + 2.5);
+      float ribbon = pow(0.5 + 0.5 * sin(r.y * 4.4 + sin(r.x * 2.5 + t * 1.1) * 1.6 - t * 0.9), 2.8);
+      float cursorGlow = exp(-dMouse * dMouse * 4.2);
 
-      // Slowly rotating palette phase (rolling luminous mood)
-      float cyc = 0.5 + 0.5 * sin(t * 0.35);
+      // Continuously rolling Apple Intelligence palette cycle
+      float cyc = 0.5 + 0.5 * sin(t * 0.45);
+      float cyc2 = 0.5 + 0.5 * cos(t * 0.32 + 1.2);
 
-      // Light mode: Pearl Alabaster + Apple Intelligence Prism Silk
-      vec3 lBase = vec3(0.968, 0.969, 0.982);
-      vec3 lCyan = mix(vec3(0.46, 0.84, 1.00), vec3(0.42, 0.92, 0.85), cyc);
-      vec3 lIris = mix(vec3(0.68, 0.58, 0.99), vec3(0.84, 0.58, 0.98), cyc);
-      vec3 lWarm = mix(vec3(1.00, 0.72, 0.56), vec3(1.00, 0.84, 0.54), cyc);
+      // Light mode: Pearl base + vivid silk prism ribbons
+      vec3 lBase = vec3(0.962, 0.965, 0.982);
+      vec3 lCyan = mix(vec3(0.24, 0.76, 1.00), vec3(0.20, 0.88, 0.82), cyc);
+      vec3 lIris = mix(vec3(0.54, 0.44, 0.99), vec3(0.86, 0.42, 0.94), cyc2);
+      vec3 lWarm = mix(vec3(1.00, 0.54, 0.48), vec3(1.00, 0.78, 0.36), cyc);
 
       vec3 lightCol = lBase;
-      lightCol = mix(lightCol, lCyan, s1 * 0.26);
-      lightCol = mix(lightCol, lIris, s2 * 0.22);
-      lightCol = mix(lightCol, lWarm, s3 * 0.18);
-      lightCol += vec3(0.14, 0.16, 0.22) * ribbon * 0.28;
-      // Soft luminous pearl center veil so Pocket Bot & typography stay effortless to read
-      float centerVeil = smoothstep(0.92, 0.10, length((v - vec2(0.5, 0.36)) * vec2(1.15, 1.0)));
-      lightCol = mix(lightCol, vec3(0.985, 0.986, 0.992), centerVeil * 0.44);
+      lightCol = mix(lightCol, lCyan, s1 * 0.42);
+      lightCol = mix(lightCol, lIris, s2 * 0.36);
+      lightCol = mix(lightCol, lWarm, s3 * 0.28);
+      lightCol = mix(lightCol, mix(lCyan, lIris, 0.5), ribbon * 0.30);
+      lightCol = mix(lightCol, mix(lIris, lWarm, cyc), cursorGlow * 0.26);
+      // Gentle pearl center clarity veil
+      float centerVeil = smoothstep(0.86, 0.08, length((v - vec2(0.5, 0.32)) * vec2(1.1, 1.0)));
+      lightCol = mix(lightCol, vec3(0.982, 0.984, 0.992), centerVeil * 0.36);
 
-      // Dark mode: Apple Pro Obsidian + Luminous Aurora Silk
-      vec3 dBase = vec3(0.035, 0.040, 0.068);
-      vec3 dBlue = mix(vec3(0.12, 0.36, 0.92), vec3(0.04, 0.62, 0.84), cyc);
-      vec3 dViol = mix(vec3(0.48, 0.22, 0.92), vec3(0.76, 0.22, 0.66), cyc);
-      vec3 dCoral = mix(vec3(0.92, 0.32, 0.46), vec3(0.95, 0.54, 0.24), cyc);
+      // Dark mode: Obsidian + vivid Apple Pro aurora silk
+      vec3 dBase = vec3(0.030, 0.036, 0.064);
+      vec3 dBlue = mix(vec3(0.10, 0.42, 0.98), vec3(0.02, 0.72, 0.90), cyc);
+      vec3 dViol = mix(vec3(0.52, 0.20, 0.98), vec3(0.86, 0.20, 0.68), cyc2);
+      vec3 dCoral = mix(vec3(0.98, 0.30, 0.48), vec3(0.98, 0.58, 0.20), cyc);
 
       vec3 darkCol = dBase;
-      darkCol = mix(darkCol, dBlue, s1 * 0.48);
-      darkCol = mix(darkCol, dViol, s2 * 0.44);
-      darkCol = mix(darkCol, dCoral, s3 * 0.28);
-      darkCol += vec3(0.28, 0.55, 0.95) * ribbon * 0.22;
-      darkCol = mix(darkCol, dBase, centerVeil * 0.34);
+      darkCol = mix(darkCol, dBlue, s1 * 0.62);
+      darkCol = mix(darkCol, dViol, s2 * 0.56);
+      darkCol = mix(darkCol, dCoral, s3 * 0.38);
+      darkCol += vec3(0.28, 0.62, 1.00) * ribbon * 0.30;
+      darkCol += mix(dBlue, dViol, cyc) * cursorGlow * 0.34;
+      darkCol = mix(darkCol, dBase, centerVeil * 0.28);
 
-      // Gentle radial prism ripple when Pocket Bot is tapped
-      float distBot = length((v - vec2(0.5, 0.24)) * asp);
-      float ring = exp(-pow((distBot - (1.0 - u_pulse) * 1.1) * 9.0, 2.0)) * u_pulse;
+      // Vivid chromatic shockwave ring on click (works in both light & dark mode!)
+      float distOrig = length((v - u_origin) * asp);
+      float radius = (1.0 - u_pulse) * 1.45;
+      float ring = exp(-pow((distOrig - radius) * 14.0, 2.0)) * smoothstep(0.0, 0.15, u_pulse) * u_pulse;
+      vec3 prismRing = mix(vec3(0.32, 0.52, 0.98), vec3(0.95, 0.42, 0.72), 0.5 + 0.5 * sin(distOrig * 8.0 + t * 2.0));
+
       vec3 col = mix(lightCol, darkCol, u_dark);
-      col += mix(vec3(0.25, 0.38, 0.65), vec3(0.5, 0.7, 1.0), u_dark) * ring * 0.18;
+      col = mix(col, prismRing, ring * mix(0.55, 0.75, u_dark));
 
       gl_FragColor = vec4(col, 1.0);
     }
@@ -725,13 +734,22 @@ function initAmbientBg() {
   const uPulse = gl.getUniformLocation(prog, 'u_pulse');
   const uRes = gl.getUniformLocation(prog, 'u_res');
   const uMouse = gl.getUniformLocation(prog, 'u_mouse');
+  const uOrigin = gl.getUniformLocation(prog, 'u_origin');
 
-  let mx = 0.5, my = 0.5, tx = 0.5, ty = 0.5, darkVal = state.theme === 'dark' ? 1 : 0, pulse = 0;
+  let mx = 0.5, my = 0.5, tx = 0.5, ty = 0.5, ox = 0.5, oy = 0.72, darkVal = state.theme === 'dark' ? 1 : 0, pulse = 0;
   window.addEventListener('mousemove', e => {
     tx = e.clientX / Math.max(window.innerWidth, 1);
     ty = 1.0 - e.clientY / Math.max(window.innerHeight, 1);
   });
-  initAmbientBg.triggerPulse = () => { pulse = 1.0; };
+  initAmbientBg.triggerPulse = (cx, cy) => {
+    if (typeof cx === 'number' && typeof cy === 'number') {
+      ox = cx / Math.max(window.innerWidth, 1);
+      oy = 1.0 - cy / Math.max(window.innerHeight, 1);
+    } else {
+      ox = 0.5; oy = 0.72;
+    }
+    pulse = 1.0;
+  };
 
   function resize() {
     const scale = Math.min(window.devicePixelRatio || 1, 2) * 0.5;
@@ -745,17 +763,18 @@ function initAmbientBg() {
   const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const t0 = performance.now();
   function frame(now) {
-    mx += (tx - mx) * 0.04;
-    my += (ty - my) * 0.04;
+    mx += (tx - mx) * 0.12;
+    my += (ty - my) * 0.12;
     const targetDark = state.theme === 'dark' ? 1 : 0;
-    darkVal += (targetDark - darkVal) * 0.08;
-    pulse = Math.max(0, pulse - 0.016);
+    darkVal += (targetDark - darkVal) * 0.10;
+    pulse = Math.max(0, pulse - 0.018);
 
     gl.uniform1f(uT, (now - t0) * 0.001);
     gl.uniform1f(uDark, darkVal);
     gl.uniform1f(uPulse, pulse);
     gl.uniform2f(uRes, cv.width, cv.height);
     gl.uniform2f(uMouse, mx, my);
+    gl.uniform2f(uOrigin, ox, oy);
     gl.drawArrays(gl.TRIANGLES, 0, 6);
     if (!reduced) requestAnimationFrame(frame);
   }
