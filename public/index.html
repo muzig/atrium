@@ -117,20 +117,9 @@
   }
   .agent-sub { margin-top: 10px; font-size: 13px; color: var(--muted); }
 
-  .intents { margin-top: 24px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-  .intent {
-    padding: 8px 15px; border-radius: 999px; font-size: 12.5px; color: var(--fg);
-    background: var(--surface); border: 1px solid var(--line);
-    box-shadow: 0 1px 2px rgba(24,24,22,.02);
-    transition: all .16s ease;
-  }
-  .intent:hover, .intent[aria-pressed="true"] {
-    border-color: var(--fg); background: var(--fg); color: var(--bg);
-  }
-
   /* Unified Command / Search Bar */
   .ask-box {
-    margin-top: 24px; width: 100%; max-width: 600px;
+    margin-top: 26px; width: 100%; max-width: 600px;
     display: flex; align-items: center; gap: 12px;
     padding: 12px 16px; border-radius: 16px;
     background: var(--surface); border: 1px solid var(--line-strong);
@@ -191,25 +180,33 @@
   .sh-r { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); flex: none; }
   .sh-empty { padding: 14px 2px; font-size: 13px; color: var(--muted); }
 
-  /* ── Second Layer: Subordinate Domain Dock ── */
-  .dock {
-    margin-top: auto;
-    padding-top: 22px; border-top: 1px solid var(--line);
-    display: flex; flex-direction: column; align-items: center; gap: 12px;
+  /* ── Domain Pills (directly beneath ask-box, sheet unfolds below them) ── */
+  .caps {
+    margin-top: 16px; max-width: 600px; width: 100%;
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
   }
-  .dock-label { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--faint); }
-  .caps { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
   .cap {
     display: inline-flex; align-items: center; gap: 7px;
-    padding: 7px 13px; border-radius: 10px;
-    background: var(--surface-soft); border: 1px solid var(--line);
-    font-size: 12.5px; color: var(--fg); transition: all .15s;
+    padding: 7px 13px; border-radius: 999px;
+    background: var(--surface); border: 1px solid var(--line);
+    font-size: 12.5px; color: var(--fg);
+    box-shadow: 0 1px 2px rgba(24,24,22,.02);
+    transition: all .16s ease;
   }
-  .cap:hover, .cap[aria-pressed="true"] {
-    background: var(--surface); border-color: var(--fg); box-shadow: 0 2px 8px rgba(24,24,22,.05);
+  .cap:hover { border-color: var(--line-strong); box-shadow: 0 2px 8px rgba(24,24,22,.05); }
+  .cap[aria-pressed="true"] {
+    background: var(--fg); color: var(--bg); border-color: var(--fg);
+    box-shadow: 0 4px 12px rgba(24,24,22,.12);
   }
-  .cap i { width: 6px; height: 6px; border-radius: 2px; }
+  .cap i { width: 6px; height: 6px; border-radius: 50%; flex: none; }
   .cap span.n { font-size: 10.5px; color: var(--faint); }
+  .cap[aria-pressed="true"] span.n { color: var(--bg); opacity: .65; }
+
+  .foot {
+    margin-top: auto; padding-top: 20px;
+    display: flex; justify-content: center;
+  }
+  .dock-label { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--faint); }
 
   .toast {
     position: fixed; left: 50%; bottom: 24px; z-index: 60;
@@ -259,19 +256,18 @@
     <h1 class="agent-voice" id="agent-voice"></h1>
     <div class="agent-sub" id="agent-sub"></div>
 
-    <div class="intents" id="intents"></div>
-
     <label class="ask-box">
       <input id="q" type="search" autocomplete="off">
       <span class="kbd mono">/</span>
     </label>
 
+    <nav class="caps" id="caps" aria-label="Domains"></nav>
+
     <section class="sheet" id="sheet" aria-live="polite"></section>
   </main>
 
-  <footer class="dock">
+  <footer class="foot">
     <span class="dock-label mono" id="dock-label"></span>
-    <nav class="caps" id="caps"></nav>
   </footer>
 </div>
 <div class="toast" id="toast" role="status"></div>
@@ -486,14 +482,6 @@ function renderUI() {
       : (focusText || t.greeting(on, totalEntries, late));
     if ($('agent-voice')) $('agent-voice').textContent = voice;
     if ($('agent-sub')) $('agent-sub').textContent = t.sub(state.data.tailnet || 'tailnet', upEntries);
-  }
-
-  if ($('intents')) {
-    const quick = ['daily', 'markets', 'nodes'];
-    $('intents').innerHTML = quick.map(id => {
-      const cnt = (state.buckets[id] || []).length;
-      return `<button type="button" class="intent" data-cap="${id}" aria-pressed="${!state.query.trim() && state.activeDomain === id}">${esc(t.names[id])} · ${cnt}</button>`;
-    }).join('');
   }
 
   if ($('caps')) {
