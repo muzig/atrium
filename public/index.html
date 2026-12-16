@@ -57,18 +57,18 @@
     pointer-events: none; display: block;
   }
 
-  /* ── 3D Perspective Spatial Horizon Wall (Apple VisionOS Floor Ribbon) ── */
+  /* ── 3D Perspective Spatial Horizon Wall (seamless fusion behind cockpit) ── */
   .wall-stage {
-    position: fixed; left: 0; right: 0; bottom: 0; height: 52vh; z-index: 0;
+    position: fixed; left: 0; right: 0; bottom: 0; height: 76vh; z-index: 0;
     pointer-events: none; overflow: hidden;
-    perspective: 760px; perspective-origin: 50% 0%;
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.45) 32%, rgba(0,0,0,0.92) 76%, transparent 100%);
-    mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.45) 32%, rgba(0,0,0,0.92) 76%, transparent 100%);
+    perspective: 820px; perspective-origin: 50% 8%;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.10) 20%, rgba(0,0,0,0.44) 52%, rgba(0,0,0,0.82) 84%, transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.10) 20%, rgba(0,0,0,0.44) 52%, rgba(0,0,0,0.82) 84%, transparent 100%);
   }
   .wall {
-    position: absolute; left: -12%; right: -12%; top: 8%; bottom: -18%;
-    display: flex; flex-direction: column; justify-content: center; gap: 22px;
-    transform: rotateX(34deg); transform-origin: 50% 0%;
+    position: absolute; left: -12%; right: -12%; top: 10%; bottom: -14%;
+    display: flex; flex-direction: column; justify-content: center; gap: 24px;
+    transform: rotateX(32deg); transform-origin: 50% 0%;
   }
   .wall-row {
     display: flex; width: max-content; gap: 22px;
@@ -134,9 +134,9 @@
   }
   .ctrl-btn:hover { border-color: var(--line-strong); color: var(--fg); }
 
-  /* ── Unified 3-Column Spatial Stage (balanced golden-ratio gutters) ── */
+  /* ── Unified 3-Column Spatial Stage (optical center fused over spatial horizon) ── */
   .stage {
-    margin: clamp(32px, 7vh, 78px) auto 0; width: 100%;
+    margin: clamp(56px, 11.5vh, 124px) auto 0; width: 100%;
     display: grid;
     grid-template-columns: 268px minmax(0, 1fr) 268px;
     gap: clamp(36px, 4.4vw, 68px); align-items: start;
