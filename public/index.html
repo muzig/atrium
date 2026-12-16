@@ -265,6 +265,48 @@
   }
   .dock-label { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--faint); }
 
+  /* ── Left Wing: Pocket Bot Proactive Message Board ── */
+  .bot-board {
+    position: fixed; left: clamp(20px, 2.8vw, 42px); top: clamp(92px, 14vh, 148px);
+    width: clamp(216px, 17.5vw, 264px); z-index: 2;
+    background: var(--surface);
+    border: 1px solid var(--glass-edge);
+    border-radius: 18px; padding: 14px 15px;
+    backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%);
+    box-shadow: inset 0 1px 0 var(--glass-edge), var(--shadow);
+    display: flex; flex-direction: column; gap: 10px;
+    transition: transform .2s ease, border-color .2s ease;
+  }
+  .bot-board:hover { border-color: var(--line-strong); }
+  .bb-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    font-size: 10.5px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--muted);
+  }
+  .bb-head-l { display: inline-flex; align-items: center; gap: 7px; }
+  .bb-led {
+    width: 7px; height: 7px; border-radius: 50%; background: #FF5A26;
+    box-shadow: 0 0 8px rgba(255, 90, 38, .55);
+  }
+  .bb-time { font-size: 10px; color: var(--faint); letter-spacing: .04em; }
+  .bb-list { display: flex; flex-direction: column; gap: 8px; }
+  .bb-item {
+    padding: 9px 11px; border-radius: 12px;
+    background: var(--surface-soft); border: 1px solid var(--line);
+    font-size: 12px; line-height: 1.5; color: var(--fg);
+  }
+  .bb-tag {
+    display: inline-block; font-size: 9.5px; font-weight: 600; letter-spacing: .08em;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 3px;
+  }
+  .bb-item.warn { border-color: rgba(234, 88, 12, .28); }
+  .bb-item.warn .bb-tag { color: #EA580C; }
+  @media (max-width: 1240px) {
+    .bot-board {
+      position: static; width: 100%; max-width: 600px; margin: 18px auto 0;
+    }
+  }
+
   .toast {
     position: fixed; left: 50%; bottom: 24px; z-index: 60;
     transform: translate(-50%, 14px); opacity: 0; pointer-events: none;
@@ -328,6 +370,7 @@
     <nav class="caps" id="caps" aria-label="Domains"></nav>
 
     <section class="sheet" id="sheet" aria-live="polite"></section>
+    <aside class="bot-board" id="bot-board" aria-label="Pocket Bot Notes"></aside>
   </main>
 
   <footer class="foot">
@@ -350,6 +393,19 @@ const I18N = {
     copied: ip => `已复制 ${ip}`,
     online: '在线',
     offline: '离线',
+    boardTitle: '小机留言',
+    boardTags: { rhythm: '此刻', health: '私网脉搏', live: '动态', focus: '关注' },
+    boardRhythm: hr => hr >= 23 || hr < 5
+      ? '已经很晚了，今天的事先放一放，明天我再接着帮你盯着。'
+      : hr < 11
+        ? '早安，私网和自建服务都已热身就绪，先挑最重要的一件事开始。'
+        : hr < 18
+          ? '午后平稳运行中，需要找服务直接悬停下方类型或按 / 瞬搜。'
+          : '晚间适合收口与整理，随时可以把想法留给中庭。',
+    boardHealthOk: (onNames, upCount) => `${upCount} 项服务全部可达，主力节点 ${onNames} 保持在线。`,
+    boardHealthWarn: (downNames, onCount) => `留意：${downNames} 当前未响应；私网 ${onCount} 台节点在线。`,
+    boardLive: (name, sub) => `${name} 最新状态：${sub}`,
+    boardTip: '鼠标划过下方类型即可展开，点击可固定面板。',
     dock: (entries, nodes) => `${entries} 项服务 · ${nodes} 台设备 — 按需展开`,
     net: (net, on, total) => `${net} · ${on}/${total} 在线`,
     greeting: (on, entries, late) => late
@@ -371,6 +427,19 @@ const I18N = {
     copied: ip => `Copied ${ip}`,
     online: 'online',
     offline: 'offline',
+    boardTitle: 'POCKET NOTE',
+    boardTags: { rhythm: 'Now', health: 'Tailnet', live: 'Live', focus: 'Focus' },
+    boardRhythm: hr => hr >= 23 || hr < 5
+      ? 'It is late. Everything is quiet here — wrap up and get some rest.'
+      : hr < 11
+        ? 'Good morning. All services are warmed up and ready for one focused start.'
+        : hr < 18
+          ? 'Steady afternoon. Hover any domain pill or press / to jump straight in.'
+          : 'Calm evening window. Good time to review notes and wind down.',
+    boardHealthOk: (onNames, upCount) => `All ${upCount} services reachable. Active nodes: ${onNames}.`,
+    boardHealthWarn: (downNames, onCount) => `Heads up: ${downNames} offline. ${onCount} nodes online.`,
+    boardLive: (name, sub) => `${name}: ${sub}`,
+    boardTip: 'Hover any domain pill to peek; click to pin the drawer open.',
     dock: (entries, nodes) => `${entries} SERVICES · ${nodes} NODES — ON DEMAND`,
     net: (net, on, total) => `${net} · ${on}/${total} online`,
     greeting: (on, entries, late) => late
@@ -558,6 +627,50 @@ function renderWall() {
   }).join('');
 }
 
+function renderBoard() {
+  const board = $('bot-board');
+  if (!board || !state.data) return;
+  const t = T();
+  const now = new Date();
+  const hr = now.getHours();
+  const hhmm = `${String(hr).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+  const devs = state.data.devices || [];
+  const onlineDevs = devs.filter(d => d.online);
+  const onNames = onlineDevs.slice(0, 2).map(d => d.name).join(' · ') || `${onlineDevs.length}`;
+  const allEntries = BUILDINGS.filter(b => b.id !== 'nodes').flatMap(b => state.buckets[b.id] || []);
+  const down = allEntries.filter(x => !x.up);
+
+  const items = [];
+  items.push({ tag: t.boardTags.rhythm, text: t.boardRhythm(hr), warn: false });
+
+  if (down.length) {
+    const names = down.slice(0, 2).map(x => x.name).join('、');
+    items.push({ tag: t.boardTags.health, text: t.boardHealthWarn(names, onlineDevs.length), warn: true });
+  } else {
+    items.push({ tag: t.boardTags.health, text: t.boardHealthOk(onNames, allEntries.length), warn: false });
+  }
+
+  const liveSvc = (state.data.services || []).find(s => s.live && s.live.text);
+  const focusText = state.data.blueprint && state.data.blueprint.focus;
+  if (liveSvc) {
+    items.push({ tag: t.boardTags.live, text: t.boardLive(liveSvc.name, liveSvc.live.text), warn: false });
+  } else if (focusText) {
+    items.push({ tag: t.boardTags.focus, text: focusText, warn: false });
+  } else {
+    items.push({ tag: t.boardTags.focus, text: t.boardTip, warn: false });
+  }
+
+  board.innerHTML = `<div class="bb-head">
+      <span class="bb-head-l"><i class="bb-led"></i>${esc(t.boardTitle)}</span>
+      <span class="bb-time mono">${esc(hhmm)}</span>
+    </div>
+    <div class="bb-list">${items.map(it => `<div class="bb-item${it.warn ? ' warn' : ''}">
+      <div class="bb-tag mono">${esc(it.tag)}</div>
+      <div>${esc(it.text)}</div>
+    </div>`).join('')}</div>`;
+}
+
 function renderUI() {
   const t = T();
   if (document.documentElement) document.documentElement.dataset.theme = state.theme;
@@ -566,6 +679,7 @@ function renderUI() {
   if ($('theme-btn')) $('theme-btn').textContent = state.theme === 'dark' ? '◐' : '☀';
   renderBot();
   renderWall();
+  renderBoard();
 
   const devs = (state.data && state.data.devices) || [];
   const on = devs.filter(d => d.online).length;
@@ -592,12 +706,20 @@ function renderUI() {
   }
 
   if ($('caps')) {
-    $('caps').innerHTML = BUILDINGS.map(b => {
-      const cnt = (state.buckets[b.id] || []).length;
-      return `<button type="button" class="cap" data-cap="${b.id}" aria-pressed="${!state.query.trim() && state.activeDomain === b.id}">
-        <i style="background:${b.color}"></i><span>${esc(t.names[b.id])}</span><span class="n mono">${cnt}</span>
-      </button>`;
-    }).join('');
+    const sig = `${state.lang}:${BUILDINGS.map(b => (state.buckets[b.id] || []).length).join(',')}`;
+    if ($('caps').dataset.sig !== sig) {
+      $('caps').dataset.sig = sig;
+      $('caps').innerHTML = BUILDINGS.map(b => {
+        const cnt = (state.buckets[b.id] || []).length;
+        return `<button type="button" class="cap" data-cap="${b.id}" aria-pressed="${!state.query.trim() && state.activeDomain === b.id}">
+          <i style="background:${b.color}"></i><span>${esc(t.names[b.id])}</span><span class="n mono">${cnt}</span>
+        </button>`;
+      }).join('');
+    } else if ($('caps').querySelectorAll) {
+      $('caps').querySelectorAll('[data-cap]').forEach(btn => {
+        btn.setAttribute('aria-pressed', String(!state.query.trim() && state.activeDomain === btn.dataset.cap));
+      });
+    }
   }
 
   const sheet = $('sheet');
@@ -627,19 +749,65 @@ function renderUI() {
 }
 
 function bindEvents() {
+  let hoverCloseTimer = null;
+  const cancelHoverClose = () => { if (hoverCloseTimer) { clearTimeout(hoverCloseTimer); hoverCloseTimer = null; } };
+  const scheduleHoverClose = () => {
+    cancelHoverClose();
+    if (state.pinned || state.query.trim()) return;
+    hoverCloseTimer = setTimeout(() => {
+      if (!state.pinned && !state.query.trim() && state.activeDomain) {
+        state.activeDomain = '';
+        renderUI();
+      }
+    }, 300);
+  };
+
+  if ($('caps')) {
+    $('caps').addEventListener('pointerover', e => {
+      if (e.pointerType && e.pointerType !== 'mouse') return;
+      const cap = e.target.closest && e.target.closest('[data-cap]');
+      if (!cap) return;
+      cancelHoverClose();
+      if (state.query.trim()) return;
+      const id = cap.dataset.cap;
+      if (state.activeDomain !== id) {
+        state.activeDomain = id;
+        state.pinned = false;
+        renderUI();
+      }
+    });
+    $('caps').addEventListener('pointerleave', e => {
+      if (e.pointerType && e.pointerType !== 'mouse') return;
+      scheduleHoverClose();
+    });
+  }
+  if ($('sheet')) {
+    $('sheet').addEventListener('pointerenter', cancelHoverClose);
+    $('sheet').addEventListener('pointerleave', e => {
+      if (e.pointerType && e.pointerType !== 'mouse') return;
+      scheduleHoverClose();
+    });
+  }
+
   document.addEventListener('click', e => {
     const cap = e.target.closest && e.target.closest('[data-cap]');
     if (cap) {
+      cancelHoverClose();
       const id = cap.dataset.cap;
       state.query = '';
       if ($('q')) $('q').value = '';
-      state.activeDomain = state.activeDomain === id ? '' : id;
+      if (state.pinned && state.activeDomain === id) {
+        state.activeDomain = ''; state.pinned = false;
+      } else {
+        state.activeDomain = id; state.pinned = true;
+      }
       if (initAmbientBg.triggerPulse) initAmbientBg.triggerPulse(e.clientX, e.clientY);
       renderUI();
       return;
     }
     if (e.target.closest && e.target.closest('[data-close]')) {
-      state.activeDomain = ''; state.query = '';
+      cancelHoverClose();
+      state.activeDomain = ''; state.pinned = false; state.query = '';
       if ($('q')) $('q').value = '';
       renderUI();
       return;
