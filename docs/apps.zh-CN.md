@@ -167,11 +167,11 @@ location /apps/ {
 
 ```bash
 # 在生产者机器上生成到本地目录，再整目录同步到主页服务器
-rsync -a --delete ./build/jarvis-progress/ homesrv:~/src/self-hosted/tailscale-home/var/apps/jarvis-progress/
+rsync -a --delete ./build/jarvis-progress/ homesrv:~/src/self-hosted/atrium/var/apps/jarvis-progress/
 ```
 
 - `--delete` 让应用目录保持与生产者一致，删掉旧文件。
-- 卸载：`ssh homesrv rm -rf ~/src/self-hosted/tailscale-home/var/apps/jarvis-progress`。
+- 卸载：`ssh homesrv rm -rf ~/src/self-hosted/atrium/var/apps/jarvis-progress`。
 - 有测试通道时，先推到测试通道的 `var/apps/`，看过再推正式通道，见 [channels.zh-CN.md](channels.zh-CN.md)。应用被跳过或磁贴数据读不了时，原因显示在设置里的「诊断」页。
 - 新安装或更新最迟在下一次扫描（LaunchAgent / systemd timer，默认 10 分钟）后出现。想立即生效，可以在同步后手动运行一次 `scan.py`。
 

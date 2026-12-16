@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!-- Template: the deploy workflow replaces __DEPLOY_DIR__, __HOME__, __LABEL__ and __CHANNEL__ before installing.
-     __LABEL__ is local.tailscale-home.scan (stable) or local.tailscale-home-preview.scan (preview). -->
+     __LABEL__ is local.atrium.scan (stable) or local.atrium-preview.scan (preview). -->
 <plist version="1.0">
 <dict>
   <key>Label</key><string>__LABEL__</string>

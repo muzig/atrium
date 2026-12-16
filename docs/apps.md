@@ -167,11 +167,11 @@ Producers can be anything — a shell script, Python, a CI job — on any machin
 
 ```bash
 # Build into a local directory on the producer, then sync the whole directory to the home server
-rsync -a --delete ./build/jarvis-progress/ homesrv:~/src/self-hosted/tailscale-home/var/apps/jarvis-progress/
+rsync -a --delete ./build/jarvis-progress/ homesrv:~/src/self-hosted/atrium/var/apps/jarvis-progress/
 ```
 
 - `--delete` keeps the app directory identical to the producer's and removes old files.
-- Uninstall: `ssh homesrv rm -rf ~/src/self-hosted/tailscale-home/var/apps/jarvis-progress`.
+- Uninstall: `ssh homesrv rm -rf ~/src/self-hosted/atrium/var/apps/jarvis-progress`.
 - With a preview channel, push to its `var/apps/` first and to stable after checking; see [channels.md](channels.md). When an app is skipped or its tile data can't be read, the reason shows in Settings → Diagnostics.
 - New installs and updates appear after the next scan at the latest (LaunchAgent / systemd timer, 10 minutes by default). Run `scan.py` once after syncing to see it immediately.
 

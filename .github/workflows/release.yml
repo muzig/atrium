@@ -1,4 +1,4 @@
-# On a version tag, publish the image to ghcr.io/muzig/tailscale-home (amd64 + arm64).
+# On a version tag, publish the image to ghcr.io/muzig/atrium (amd64 + arm64).
 name: Release image
 
 on:

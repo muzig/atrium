@@ -1,8 +1,8 @@
 # Atrium
 
-[![CI](https://github.com/muzig/tailscale-home/actions/workflows/ci.yml/badge.svg)](https://github.com/muzig/tailscale-home/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/muzig/tailscale-home)](https://github.com/muzig/tailscale-home/releases) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![CI](https://github.com/muzig/atrium/actions/workflows/ci.yml/badge.svg)](https://github.com/muzig/atrium/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/muzig/atrium)](https://github.com/muzig/atrium/releases) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-[English](README.md) · [简体中文](README.zh-CN.md) · **[在线演示](https://muzig.github.io/tailscale-home/)**（建议用手机打开）
+[English](README.md) · [简体中文](README.zh-CN.md) · **[在线演示](https://muzig.github.io/atrium/)**（建议用手机打开）
 
 [Tailscale](https://tailscale.com) 内网主页：一屏 Metro 风格磁贴列出 tailnet 里的所有设备和自建服务。**同时也是一套免费、私有的开发闭环**：在手机上让 Claude 改代码，再用同一部手机刷新浏览器，立刻看到效果。
 
@@ -54,10 +54,10 @@
 
 ## 快速开始
 
-只想看看？打开 **[在线演示](https://muzig.github.io/tailscale-home/)**（虚构数据）。在本地运行、不装 Tailscale 也行：
+只想看看？打开 **[在线演示](https://muzig.github.io/atrium/)**（虚构数据）。在本地运行、不装 Tailscale 也行：
 
 ```bash
-git clone https://github.com/muzig/tailscale-home.git && cd tailscale-home
+git clone https://github.com/muzig/atrium.git && cd atrium
 cp demo/data.json public/data.json
 python3 -m http.server -d public 8000      # 打开 http://localhost:8000
 ```
@@ -75,7 +75,7 @@ python3 -m http.server -d public 8000
 本仓库实际运行在家里的一台 Mac mini 上：Gitea + Actions runner + Docker + Tailscale。
 
 1. **Gitea 与 runner**：部署 [Gitea](https://about.gitea.com)，以 *host* 模式注册 [act runner](https://docs.gitea.com/usage/actions/act-runner)，把 workflow 里的 `runs-on: macmini` 改成你的 runner 标签。
-2. **服务清单**：放在服务器的 `~/src/self-hosted/tailscale-home/var/services.json`（仓库之外，不会被提交）。
+2. **服务清单**：放在服务器的 `~/src/self-hosted/atrium/var/services.json`（仓库之外，不会被提交）。
 3. **推送**：每次 push 到 `main`，workflow 会同步代码、安装扫描 LaunchAgent、按提交号构建镜像、在 `127.0.0.1:4183` 启动、健康检查，并保留最近 8 个镜像。
 4. **暴露到 tailnet**（一次性）：
 
@@ -94,16 +94,16 @@ python3 -m http.server -d public 8000
 不需要 Gitea，在仓库目录里跑容器加一个 systemd 定时器即可：
 
 ```bash
-git clone https://github.com/muzig/tailscale-home.git ~/tailscale-home && cd ~/tailscale-home
+git clone https://github.com/muzig/atrium.git ~/atrium && cd ~/atrium
 mkdir -p var && cp services.example.json var/services.json      # 按需编辑
 docker compose up -d --build                                    # 在 127.0.0.1:4183 提供 var/data.json
-# 或者不构建，直接用发布的镜像：docker run -d --restart unless-stopped -p 127.0.0.1:4183:80 -v "$PWD/var:/data:ro" ghcr.io/muzig/tailscale-home
+# 或者不构建，直接用发布的镜像：docker run -d --restart unless-stopped -p 127.0.0.1:4183:80 -v "$PWD/var:/data:ro" ghcr.io/muzig/atrium
 
 mkdir -p ~/.config/systemd/user
-for f in deploy/tailscale-home-scan.{service,timer}; do
+for f in deploy/atrium-scan.{service,timer}; do
   sed "s|__DEPLOY_DIR__|$PWD|g" "$f" > ~/.config/systemd/user/"$(basename "$f")"
 done
-systemctl --user daemon-reload && systemctl --user enable --now tailscale-home-scan.timer
+systemctl --user daemon-reload && systemctl --user enable --now atrium-scan.timer
 loginctl enable-linger "$USER"                                  # 注销后定时器继续运行
 
 sudo tailscale set --operator="$USER"                           # 让 scan.py 能读取 tailscale serve status

@@ -1,6 +1,6 @@
 # systemd user unit (Linux). Replace __DEPLOY_DIR__, copy to ~/.config/systemd/user/, see README.
 [Unit]
-Description=Tailnet Home: scan the tailnet into var/data.json
+Description=Atrium: scan the tailnet into var/data.json
 
 [Service]
 Type=oneshot

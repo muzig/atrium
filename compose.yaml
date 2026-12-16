@@ -1,8 +1,8 @@
 services:
-  tailscale-home:
+  atrium:
     build: .
     # CI tags each build with its commit; set IMAGE_TAG in .env to roll back.
-    image: tailscale-home:${IMAGE_TAG:-latest}
+    image: atrium:${IMAGE_TAG:-latest}
     restart: unless-stopped
     # Localhost only: exposed to the tailnet through `tailscale serve`.
     ports:

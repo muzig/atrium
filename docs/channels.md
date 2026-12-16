@@ -7,12 +7,12 @@ Run two copies of Atrium side by side on the same server. UI changes and new app
 | | Stable | Preview |
 |---|---|---|
 | Code | `main` branch | `preview` branch |
-| Deploy dir | `~/src/self-hosted/tailscale-home` | `~/src/self-hosted/tailscale-home-preview` |
+| Deploy dir | `~/src/self-hosted/atrium` | `~/src/self-hosted/atrium-preview` |
 | Local port | `127.0.0.1:4183` | `127.0.0.1:4185` |
 | Tailnet address | `https://<server>.<tailnet>.ts.net/` | `https://<server>.<tailnet>.ts.net:8444/` |
 | Data | Its own `var/`: `services.json`, `apps/`, `notes/`, `data.json` | A separate `var/`, independent of stable |
-| Scan agent | `local.tailscale-home.scan` | `local.tailscale-home-preview.scan` |
-| Log | `~/Library/Logs/local.tailscale-home.scan.log` | `~/Library/Logs/local.tailscale-home-preview.scan.log` |
+| Scan agent | `local.atrium.scan` | `local.atrium-preview.scan` |
+| Log | `~/Library/Logs/local.atrium.scan.log` | `~/Library/Logs/local.atrium-preview.scan.log` |
 | UI | Normal | Orange `PREVIEW` mark in the status bar, `[PREVIEW]` in the tab title |
 | Diagnostics page | In Settings only with `?debug=1` | Always in Settings |
 
@@ -32,9 +32,9 @@ App producers take the same two steps: push to the preview channel's `var/apps/`
 
 ```bash
 # 1. preview
-rsync -a --delete ./build/my-app/ homesrv:~/src/self-hosted/tailscale-home-preview/var/apps/my-app/
+rsync -a --delete ./build/my-app/ homesrv:~/src/self-hosted/atrium-preview/var/apps/my-app/
 # 2. stable
-rsync -a --delete ./build/my-app/ homesrv:~/src/self-hosted/tailscale-home/var/apps/my-app/
+rsync -a --delete ./build/my-app/ homesrv:~/src/self-hosted/atrium/var/apps/my-app/
 ```
 
 Copy stable's `services.json` into the preview channel to try new `start` or `live` settings there.
@@ -60,7 +60,7 @@ tailscale serve --bg --https=8444 http://127.0.0.1:4185
 
 The first push of the `preview` branch creates the preview deploy dir, scan agent and container.
 
-For a Linux setup without CI, do the same by hand: a second clone in another directory, `HOME_PORT=4185` and `COMPOSE_PROJECT_NAME=tailscale-home-preview` in its `.env`, and `--channel preview` on its scan command.
+For a Linux setup without CI, do the same by hand: a second clone in another directory, `HOME_PORT=4185` and `COMPOSE_PROJECT_NAME=atrium-preview` in its `.env`, and `--channel preview` on its scan command.
 
 ## Just one channel
 

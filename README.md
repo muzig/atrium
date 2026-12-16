@@ -1,8 +1,8 @@
 # Atrium
 
-[![CI](https://github.com/muzig/tailscale-home/actions/workflows/ci.yml/badge.svg)](https://github.com/muzig/tailscale-home/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/muzig/tailscale-home)](https://github.com/muzig/tailscale-home/releases) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![CI](https://github.com/muzig/atrium/actions/workflows/ci.yml/badge.svg)](https://github.com/muzig/atrium/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/muzig/atrium)](https://github.com/muzig/atrium/releases) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-[English](README.md) · [简体中文](README.zh-CN.md) · **[Live demo](https://muzig.github.io/tailscale-home/)** — best on a phone
+[English](README.md) · [简体中文](README.zh-CN.md) · **[Live demo](https://muzig.github.io/atrium/)** — best on a phone
 
 A start page for your [Tailscale](https://tailscale.com) network — every device and every self-hosted service on one Metro-style screen — **plus a free, private dev loop**: ask Claude to change the code from your phone, and refresh the browser on the same phone to see it live.
 
@@ -53,10 +53,10 @@ If you want widgets and integrations, use Homepage or Glance. If you want a laun
 
 ## Quick start
 
-Just looking? Open the **[live demo](https://muzig.github.io/tailscale-home/)** (a fake tailnet). To run it yourself without Tailscale:
+Just looking? Open the **[live demo](https://muzig.github.io/atrium/)** (a fake tailnet). To run it yourself without Tailscale:
 
 ```bash
-git clone https://github.com/muzig/tailscale-home.git && cd tailscale-home
+git clone https://github.com/muzig/atrium.git && cd atrium
 cp demo/data.json public/data.json
 python3 -m http.server -d public 8000      # http://localhost:8000
 ```
@@ -83,7 +83,7 @@ deploy/*.service, *.timer      # the same as a systemd user timer (Linux)
 ```
 
 1. **Gitea + runner.** Run [Gitea](https://about.gitea.com) and register an [act runner](https://docs.gitea.com/usage/actions/act-runner) in *host* mode on the server. Change `runs-on: macmini` in the workflow to your runner's label.
-2. **Your services.** Put your list at `~/src/self-hosted/tailscale-home/var/services.json` on the server (outside the repo, so it never gets committed).
+2. **Your services.** Put your list at `~/src/self-hosted/atrium/var/services.json` on the server (outside the repo, so it never gets committed).
 3. **Push.** On every push to `main` the workflow syncs the code, installs the scan LaunchAgent, builds the image tagged with the commit, starts it on `127.0.0.1:4183`, health-checks it, and keeps the last 8 images.
 4. **Expose it to the tailnet** (one time):
 
@@ -102,16 +102,16 @@ The scanner runs on the host, not in the container, because it calls the host's 
 No Gitea needed: run the container and a systemd timer from a clone of this repo.
 
 ```bash
-git clone https://github.com/muzig/tailscale-home.git ~/tailscale-home && cd ~/tailscale-home
+git clone https://github.com/muzig/atrium.git ~/atrium && cd ~/atrium
 mkdir -p var && cp services.example.json var/services.json      # edit it
 docker compose up -d --build                                    # serves var/data.json on 127.0.0.1:4183
-# or skip the build: docker run -d --restart unless-stopped -p 127.0.0.1:4183:80 -v "$PWD/var:/data:ro" ghcr.io/muzig/tailscale-home
+# or skip the build: docker run -d --restart unless-stopped -p 127.0.0.1:4183:80 -v "$PWD/var:/data:ro" ghcr.io/muzig/atrium
 
 mkdir -p ~/.config/systemd/user
-for f in deploy/tailscale-home-scan.{service,timer}; do
+for f in deploy/atrium-scan.{service,timer}; do
   sed "s|__DEPLOY_DIR__|$PWD|g" "$f" > ~/.config/systemd/user/"$(basename "$f")"
 done
-systemctl --user daemon-reload && systemctl --user enable --now tailscale-home-scan.timer
+systemctl --user daemon-reload && systemctl --user enable --now atrium-scan.timer
 loginctl enable-linger "$USER"                                  # keep the timer running after logout
 
 sudo tailscale set --operator="$USER"                           # lets scan.py read `tailscale serve status`

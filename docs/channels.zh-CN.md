@@ -7,12 +7,12 @@
 | | 正式（stable） | 测试（preview） |
 |---|---|---|
 | 代码来源 | `main` 分支 | `preview` 分支 |
-| 部署目录 | `~/src/self-hosted/tailscale-home` | `~/src/self-hosted/tailscale-home-preview` |
+| 部署目录 | `~/src/self-hosted/atrium` | `~/src/self-hosted/atrium-preview` |
 | 本机端口 | `127.0.0.1:4183` | `127.0.0.1:4185` |
 | tailnet 地址 | `https://<服务器>.<tailnet>.ts.net/` | `https://<服务器>.<tailnet>.ts.net:8444/` |
 | 数据 | 自己的 `var/`：`services.json`、`apps/`、`notes/`、`data.json` | 独立的一份 `var/`，与正式通道互不影响 |
-| 扫描任务 | `local.tailscale-home.scan` | `local.tailscale-home-preview.scan` |
-| 日志 | `~/Library/Logs/local.tailscale-home.scan.log` | `~/Library/Logs/local.tailscale-home-preview.scan.log` |
+| 扫描任务 | `local.atrium.scan` | `local.atrium-preview.scan` |
+| 日志 | `~/Library/Logs/local.atrium.scan.log` | `~/Library/Logs/local.atrium-preview.scan.log` |
 | 界面 | 正常 | 状态栏有橙色「测试版」标记，标签页标题带 `[测试版]` |
 | 诊断页 | 地址加 `?debug=1` 才在设置里出现 | 设置里一直有 |
 
@@ -32,9 +32,9 @@
 
 ```bash
 # 1. 测试
-rsync -a --delete ./build/my-app/ homesrv:~/src/self-hosted/tailscale-home-preview/var/apps/my-app/
+rsync -a --delete ./build/my-app/ homesrv:~/src/self-hosted/atrium-preview/var/apps/my-app/
 # 2. 正式
-rsync -a --delete ./build/my-app/ homesrv:~/src/self-hosted/tailscale-home/var/apps/my-app/
+rsync -a --delete ./build/my-app/ homesrv:~/src/self-hosted/atrium/var/apps/my-app/
 ```
 
 测试通道的 `services.json` 可以从正式通道复制一份再改，用来试新的 `start`、`live` 配置。
@@ -60,7 +60,7 @@ tailscale serve --bg --https=8444 http://127.0.0.1:4185
 
 第一次 push `preview` 分支时，部署流程会自动创建测试通道的部署目录、扫描任务和容器。
 
-不使用 CI 的 Linux 部署可以照搬：再 clone 一份到另一个目录，在 `.env` 里设 `HOME_PORT=4185` 和 `COMPOSE_PROJECT_NAME=tailscale-home-preview`，扫描命令加上 `--channel preview`。
+不使用 CI 的 Linux 部署可以照搬：再 clone 一份到另一个目录，在 `.env` 里设 `HOME_PORT=4185` 和 `COMPOSE_PROJECT_NAME=atrium-preview`，扫描命令加上 `--channel preview`。
 
 ## 只想要一个通道
 
