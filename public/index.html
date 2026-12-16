@@ -104,8 +104,8 @@
 
   .shell {
     position: relative; z-index: 1;
-    min-height: 100vh; min-height: 100dvh; max-width: 1360px; margin: 0 auto;
-    padding: max(28px, env(safe-area-inset-top)) clamp(24px, 4vw, 48px) max(32px, env(safe-area-inset-bottom));
+    min-height: 100vh; min-height: 100dvh; max-width: 1480px; margin: 0 auto;
+    padding: max(28px, env(safe-area-inset-top)) clamp(20px, 3.5vw, 44px) max(32px, env(safe-area-inset-bottom));
     display: flex; flex-direction: column;
   }
 
@@ -138,8 +138,8 @@
   .stage {
     margin: clamp(56px, 11.5vh, 124px) auto 0; width: 100%;
     display: grid;
-    grid-template-columns: 268px minmax(0, 1fr) 268px;
-    gap: clamp(36px, 4.4vw, 68px); align-items: start;
+    grid-template-columns: 252px minmax(0, 1fr) 252px;
+    gap: clamp(32px, 3.8vw, 56px); align-items: start;
     padding-bottom: 36px;
   }
   .presence {
@@ -213,9 +213,9 @@
     border: 1px solid var(--line-strong);
   }
 
-  /* On-Demand Sheet (elastic reveal, zero shift above ask-box, 2-col on desktop) */
+  /* On-Demand Sheet (elastic reveal, zero shift above ask-box, widens for dense grids) */
   .sheet {
-    margin: 0 auto; width: 100%; max-width: 840px; text-align: left;
+    margin: 0 auto; width: 100%; max-width: 680px; text-align: left;
     display: grid; grid-template-rows: 0fr;
     opacity: 0; transform: translateY(-6px) scale(.985); transform-origin: top center;
     pointer-events: none;
@@ -223,8 +223,10 @@
       grid-template-rows .36s cubic-bezier(.22, 1.12, .36, 1),
       opacity .22s ease,
       transform .36s cubic-bezier(.22, 1.12, .36, 1),
-      margin-top .36s cubic-bezier(.22, 1.12, .36, 1);
+      margin-top .36s cubic-bezier(.22, 1.12, .36, 1),
+      max-width .28s cubic-bezier(.22, 1, .36, 1);
   }
+  .sheet.wide { max-width: 100%; }
   .sheet.open {
     margin-top: 20px; grid-template-rows: 1fr;
     opacity: 1; transform: translateY(0) scale(1);
@@ -887,6 +889,7 @@ function renderUI() {
     const all = BUILDINGS.flatMap(b => state.buckets[b.id] || []);
     const hits = all.filter(it => `${it.name} ${it.sub} ${t.names[it.domain]}`.toLowerCase().includes(q));
     const dense = hits.length > 10 ? ' dense' : '';
+    sheet.classList.toggle('wide', hits.length > 10);
     sheet.innerHTML = `<div class="sheet-clip"><div class="sheet-card">
       <div class="sh-head"><span>“${esc(state.query.trim())}” · ${hits.length}</span><button type="button" data-close="1">${esc(t.close)}</button></div>
       <div class="sh-list${dense}">${hits.length ? hits.slice(0, 36).map(renderRow).join('') : `<div class="sh-empty">${esc(t.empty)}</div>`}</div>
@@ -898,6 +901,7 @@ function renderUI() {
   if (state.activeDomain) {
     const list = state.buckets[state.activeDomain] || [];
     const dense = list.length > 10 ? ' dense' : '';
+    sheet.classList.toggle('wide', list.length > 10);
     sheet.innerHTML = `<div class="sheet-clip"><div class="sheet-card">
       <div class="sh-head"><span>${esc(t.names[state.activeDomain])} · ${list.length}</span><button type="button" data-close="1">${esc(t.close)}</button></div>
       <div class="sh-list${dense}">${list.length ? list.map(renderRow).join('') : `<div class="sh-empty">${esc(t.empty)}</div>`}</div>
@@ -905,6 +909,7 @@ function renderUI() {
     sheet.classList.add('open');
   } else {
     sheet.classList.remove('open');
+    sheet.classList.remove('wide');
   }
 }
 
