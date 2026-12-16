@@ -104,8 +104,8 @@
 
   .shell {
     position: relative; z-index: 1;
-    min-height: 100vh; min-height: 100dvh; max-width: 1480px; margin: 0 auto;
-    padding: max(28px, env(safe-area-inset-top)) clamp(20px, 3.5vw, 44px) max(32px, env(safe-area-inset-bottom));
+    min-height: 100vh; min-height: 100dvh; max-width: min(1760px, 94vw); margin: 0 auto;
+    padding: max(28px, env(safe-area-inset-top)) clamp(18px, 2.6vw, 44px) max(32px, env(safe-area-inset-bottom));
     display: flex; flex-direction: column;
   }
 
@@ -134,12 +134,12 @@
   }
   .ctrl-btn:hover { border-color: var(--line-strong); color: var(--fg); }
 
-  /* ── Unified 3-Column Spatial Stage (optical center fused over spatial horizon) ── */
+  /* ── Unified 3-Column Spatial Stage (fluidly scales across 13" laptop -> 4K/ultrawide) ── */
   .stage {
-    margin: clamp(56px, 11.5vh, 124px) auto 0; width: 100%;
+    margin: clamp(48px, 10vh, 118px) auto 0; width: 100%;
     display: grid;
-    grid-template-columns: 252px minmax(0, 1fr) 252px;
-    gap: clamp(32px, 3.8vw, 56px); align-items: start;
+    grid-template-columns: clamp(290px, 21vw, 376px) minmax(0, 1fr) clamp(290px, 21vw, 376px);
+    gap: clamp(28px, 3.2vw, 60px); align-items: start;
     padding-bottom: 36px;
   }
   .presence {
@@ -186,15 +186,15 @@
     color: var(--muted); font-weight: 600; margin-bottom: 12px;
   }
   .agent-voice {
-    margin: 0; max-width: 520px;
-    font-size: clamp(18px, 2vw, 22px); font-weight: 400; line-height: 1.5; letter-spacing: -.01em;
+    margin: 0; max-width: clamp(500px, 36vw, 640px);
+    font-size: clamp(19px, 1.8vw, 25px); font-weight: 400; line-height: 1.5; letter-spacing: -.01em;
     color: var(--fg);
   }
-  .agent-sub { margin-top: 10px; font-size: 13px; color: var(--muted); }
+  .agent-sub { margin-top: 10px; font-size: clamp(12.5px, .9vw, 14px); color: var(--muted); }
 
   /* Unified Command / Search Bar */
   .ask-box {
-    margin-top: 26px; width: 100%; max-width: 600px;
+    margin-top: 26px; width: 100%; max-width: clamp(560px, 38vw, 680px);
     display: flex; align-items: center; gap: 12px;
     padding: 12px 16px; border-radius: 16px;
     background: var(--surface-strong); border: 1px solid var(--line-strong);
@@ -294,15 +294,15 @@
   }
   .dock-label { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--faint); }
 
-  /* ── Cohesive Left & Right Wing Cards (locked to stage grid, subtle VisionOS tilt) ── */
+  /* ── Cohesive Left & Right Wing Cards (generous VisionOS proportions) ── */
   .wing-card {
-    margin-top: 40px;
+    margin-top: 32px;
     background: var(--surface);
     border: 1px solid var(--glass-edge);
-    border-radius: 20px; padding: 16px 18px;
+    border-radius: 22px; padding: 20px 22px;
     backdrop-filter: blur(26px) saturate(185%); -webkit-backdrop-filter: blur(26px) saturate(185%);
     box-shadow: inset 0 1px 1px var(--glass-edge), var(--shadow);
-    display: flex; flex-direction: column; gap: 11px; text-align: left;
+    display: flex; flex-direction: column; gap: 13px; text-align: left;
     transition: transform .32s cubic-bezier(.22, 1, .36, 1), border-color .2s ease;
   }
   .wing-card:hover { border-color: var(--line-strong); }
@@ -310,10 +310,10 @@
   .bot-board:hover { transform: perspective(1200px) rotateY(0deg) translateY(-2px); }
   .pulse-board { transform: perspective(1200px) rotateY(-3.5deg); transform-origin: left center; }
   .pulse-board:hover { transform: perspective(1200px) rotateY(0deg) translateY(-2px); }
-  @media (max-width: 1120px) {
+  @media (max-width: 1200px) {
     .stage {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      max-width: 760px; gap: 18px;
+      max-width: 780px; gap: 18px;
     }
     .presence { grid-column: 1 / -1; order: -1; }
     .wing-card { margin-top: 0; transform: none !important; }
@@ -323,7 +323,7 @@
   }
   .bb-head {
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    font-size: 10.5px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
+    font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
     color: var(--muted);
   }
   .bb-head-l { display: inline-flex; align-items: center; gap: 7px; }
@@ -332,19 +332,19 @@
     box-shadow: 0 0 8px rgba(255, 90, 38, .55);
   }
   .bb-led.ok { background: var(--ok); box-shadow: 0 0 8px rgba(47, 133, 90, .45); }
-  .bb-time { font-size: 10px; color: var(--faint); letter-spacing: .04em; }
-  .bb-list { display: flex; flex-direction: column; gap: 8px; }
+  .bb-time { font-size: 10.5px; color: var(--faint); letter-spacing: .04em; }
+  .bb-list { display: flex; flex-direction: column; gap: 10px; }
   .bb-item {
-    padding: 9px 11px; border-radius: 12px;
+    padding: 12px 14px; border-radius: 14px;
     background: var(--surface-soft); border: 1px solid var(--line);
-    font-size: 12px; line-height: 1.48; color: var(--fg);
+    font-size: 13px; line-height: 1.55; color: var(--fg);
   }
-  .bb-item-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 3px; }
+  .bb-item-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
   .bb-tag {
-    display: inline-block; font-size: 9.5px; font-weight: 600; letter-spacing: .08em;
+    display: inline-block; font-size: 10px; font-weight: 600; letter-spacing: .08em;
     text-transform: uppercase; color: var(--muted);
   }
-  .bb-del { font-size: 11px; color: var(--faint); padding: 0 3px; line-height: 1; }
+  .bb-del { font-size: 12px; color: var(--faint); padding: 0 3px; line-height: 1; }
   .bb-del:hover { color: var(--fg); }
   .bb-item.warn { border-color: rgba(234, 88, 12, .28); }
   .bb-item.warn .bb-tag { color: #EA580C; }
@@ -353,19 +353,19 @@
 
   /* Right Wing: Live Telemetry & Quick Launch */
   .pl-metric {
-    display: block; padding: 9px 11px; border-radius: 12px;
+    display: block; padding: 12px 14px; border-radius: 14px;
     background: var(--surface-soft); border: 1px solid var(--line);
     transition: border-color .15s, background .15s;
   }
   .pl-metric:hover { border-color: var(--line-strong); background: var(--surface-strong); }
   .pl-name {
     display: flex; align-items: center; justify-content: space-between; gap: 6px;
-    font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 3px;
+    font-size: 11.5px; font-weight: 600; color: var(--muted); margin-bottom: 4px;
   }
-  .pl-val { font-size: 13.5px; font-weight: 600; color: var(--fg); line-height: 1.35; }
-  .pl-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .pl-val { font-size: 15px; font-weight: 600; color: var(--fg); line-height: 1.35; }
+  .pl-sub { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
   .pl-bar {
-    height: 5px; border-radius: 999px; margin-top: 6px; overflow: hidden;
+    height: 6px; border-radius: 999px; margin-top: 7px; overflow: hidden;
     background: var(--line);
   }
   .pl-bar > i {
@@ -373,14 +373,14 @@
     background: linear-gradient(90deg, #34D399, #38BDF8);
   }
   .pl-quick-label {
-    font-size: 9.5px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase;
+    font-size: 10px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase;
     color: var(--faint); margin-top: 2px;
   }
-  .pl-quick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .pl-quick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .pl-btn {
-    display: flex; align-items: center; gap: 6px; padding: 7px 9px; border-radius: 10px;
+    display: flex; align-items: center; gap: 7px; padding: 9px 11px; border-radius: 11px;
     background: var(--surface-soft); border: 1px solid var(--line);
-    font-size: 11.5px; font-weight: 500; color: var(--fg);
+    font-size: 12.5px; font-weight: 500; color: var(--fg);
     min-width: 0; transition: border-color .15s, background .15s;
   }
   .pl-btn:hover { border-color: var(--line-strong); background: var(--surface-strong); }
