@@ -15,7 +15,7 @@ function el(id) {
       innerHTML: '', textContent: '', value: '', placeholder: '', hidden: false,
       style: {}, dataset: {},
       classList: { toggle() {}, add() {}, remove() {}, contains() { return false; } },
-      addEventListener() {}, focus() {}, blur() {},
+      addEventListener() {}, setAttribute() {}, focus() {}, blur() {},
     });
   }
   return elements.get(id);
@@ -46,12 +46,23 @@ const expectedLinks = ctx.demo.services.filter(s => s.url).length
 assert.equal(allLinkCount, expectedLinks, 'all services, bookmarks, and apps map into domains');
 assert.equal(buckets.nodes.length, ctx.demo.devices.length, 'all Tailnet devices appear in Nodes');
 
-vm.runInContext('state.data = demo; state.buckets = buildBuckets(demo); state.activeDomain = "markets"; renderUI();', ctx);
+vm.runInContext('state.data = demo; state.buckets = buildBuckets(demo); initLang(demo.lang); renderUI();', ctx);
 assert(el('bot-svg').innerHTML.includes('pkG'), 'Pocket Bot renders');
-assert(el('caps').innerHTML.includes('市场'), 'domain dock renders');
-assert(el('sheet').innerHTML.includes('sh-head'), 'selected domain opens sheet');
+assert(el('caps').innerHTML.includes('市场'), 'domain bar renders');
+assert(el('stream').innerHTML.includes('sec-daily'), 'all domains scrollable stream renders');
+assert(el('dock').innerHTML.includes('dock-item'), 'floating bottom dock renders');
 
 vm.runInContext('state.query = "gitea"; renderUI();', ctx);
-assert(el('sheet').innerHTML.includes('Gitea'), 'global search finds matching service');
+assert(el('stream').innerHTML.includes('Gitea'), 'global search finds matching service');
 
-console.log(`Passed: ${allLinkCount} entries + ${buckets.nodes.length} devices, Pocket Bot, domain dock and search verified.`);
+// PWA assets check
+const manifestPath = path.join(root, 'public/manifest.webmanifest');
+assert(fs.existsSync(manifestPath), 'manifest.webmanifest exists');
+const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+assert.equal(manifest.display, 'standalone', 'manifest uses standalone display');
+for (const icon of manifest.icons) {
+  assert(fs.existsSync(path.join(root, 'public', icon.src)), `icon exists: ${icon.src}`);
+}
+assert(fs.existsSync(path.join(root, 'public/sw.js')), 'sw.js exists');
+
+console.log(`Passed: ${allLinkCount} entries + ${buckets.nodes.length} devices, Liquid Glass scrollable icon stream, dock, search, and PWA assets verified.`);
