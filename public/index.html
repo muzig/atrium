@@ -45,12 +45,13 @@
     --shadow-ico: 0 14px 30px rgba(0, 0, 0, 0.46), 0 2px 6px rgba(0, 0, 0, 0.28);
   }
 
-  html { scrollbar-gutter: stable; scroll-behavior: smooth; }
-  html, body { margin: 0; padding: 0; min-height: 100%; background: var(--bg); color: var(--fg); }
+  html { scroll-behavior: smooth; }
+  html, body { margin: 0; padding: 0; height: 100%; background: var(--bg); color: var(--fg); }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
     -webkit-font-smoothing: antialiased;
     transition: background .3s ease, color .25s ease;
+    overflow: hidden;
     background-image:
       radial-gradient(ellipse 65% 55% at 15% 20%, rgba(100, 210, 255, .28), transparent 60%),
       radial-gradient(ellipse 60% 55% at 85% 25%, rgba(167, 139, 250, .26), transparent 60%),
@@ -75,9 +76,10 @@
 
   .shell {
     position: relative; z-index: 1;
-    min-height: 100vh; max-width: min(1720px, 94vw); margin: 0 auto;
-    padding: max(20px, env(safe-area-inset-top)) clamp(18px, 2.8vw, 44px) 110px;
+    height: 100vh; height: 100dvh; max-width: min(1720px, 94vw); margin: 0 auto;
+    padding: max(20px, env(safe-area-inset-top)) clamp(18px, 2.8vw, 44px) max(84px, calc(env(safe-area-inset-bottom) + 74px));
     display: flex; flex-direction: column;
+    overflow: hidden;
   }
 
   /* ── Transparent macOS Tahoe Menu Bar ── */
@@ -99,19 +101,20 @@
   }
   .mb-btn:hover { background: var(--glass); color: var(--fg); }
 
-  /* ── Main 3-Column Spatial Stage (Sticky Wings + Scrollable Icon Stream) ── */
+  /* ── Main 3-Column Fixed Spatial Stage ── */
   .stage {
-    margin: clamp(22px, 4.2vh, 48px) auto 0; width: 100%;
+    flex: 1; min-height: 0;
+    margin: clamp(18px, 3.6vh, 42px) auto 0; width: 100%;
     display: grid;
     grid-template-columns: clamp(256px, 19vw, 316px) minmax(0, 1fr) clamp(256px, 19vw, 316px);
     gap: clamp(28px, 3.6vw, 60px); align-items: start;
   }
 
-  /* Left & Right Ultra-Clear Liquid Glass Widgets (sticky while scrolling icons) */
+  /* Left & Right Ultra-Clear Liquid Glass Widgets */
   .widget {
-    position: sticky; top: 32px;
-    margin-top: 28px; border-radius: 26px; padding: 20px 22px;
+    margin-top: 26px; border-radius: 26px; padding: 20px 22px;
     display: flex; flex-direction: column;
+    max-height: calc(100vh - 170px); overflow-y: auto; overscroll-behavior: contain;
     transition: background .2s ease, transform .28s cubic-bezier(.22,1,.36,1);
   }
   .widget:hover { background: var(--glass-strong); }
@@ -210,16 +213,25 @@
   }
   .seg-btn .n { font-size: 10px; opacity: .55; }
 
-  /* ── Full Scrollable App Icon Stream (ALL domains visible, scroll smoothly down) ── */
-  .stream {
-    margin-top: 26px; width: 100%; max-width: 740px;
-    display: flex; flex-direction: column; gap: 34px;
-    text-align: left;
+  /* ── Horizontal Swipeable Home-Screen Pager (iPhone / iPad style) ── */
+  .pager-wrap {
+    margin-top: 22px; width: 100%; max-width: 740px; position: relative;
+    display: flex; flex-direction: column; align-items: center;
   }
-  .sec-group { scroll-margin-top: 28px; }
-  .sec-head {
+  .pager {
+    width: 100%; display: flex; overflow-x: auto; overflow-y: hidden;
+    scroll-snap-type: x mandatory; scroll-behavior: smooth;
+    scrollbar-width: none; -ms-overflow-style: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .pager::-webkit-scrollbar { display: none; }
+  .page {
+    flex: 0 0 100%; width: 100%; scroll-snap-align: start; scroll-snap-stop: always;
+    padding: 6px 4px 10px; text-align: left;
+  }
+  .page-head {
     display: flex; align-items: center; justify-content: space-between;
-    padding: 0 6px 12px; margin-bottom: 14px;
+    padding: 0 6px 10px; margin-bottom: 14px;
     border-bottom: 1px solid var(--hair);
   }
   .sec-title {
@@ -231,8 +243,34 @@
 
   .icon-grid {
     display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 22px 10px;
+    gap: 20px 10px;
   }
+  .pager-nav {
+    margin-top: 14px; display: inline-flex; align-items: center; gap: 10px;
+  }
+  .pager-arrow {
+    width: 28px; height: 28px; border-radius: 999px;
+    display: inline-grid; place-items: center;
+    background: var(--glass); border: 1px solid var(--glass-edge-dim);
+    color: var(--muted); font-size: 13px;
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    transition: all .15s;
+  }
+  .pager-arrow:hover { color: var(--fg); background: var(--glass-strong); }
+  .pager-arrow:disabled { opacity: .28; pointer-events: none; }
+  .pager-dots {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 6px 12px; border-radius: 999px;
+    background: var(--glass); border: 1px solid var(--glass-edge-dim);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  }
+  .pdot {
+    width: 7px; height: 7px; border-radius: 999px;
+    background: var(--faint); opacity: .45;
+    transition: all .22s cubic-bezier(.22,1,.36,1);
+  }
+  .pdot:hover { opacity: .8; }
+  .pdot.active { width: 20px; background: var(--fg); opacity: .9; }
   .app {
     display: flex; flex-direction: column; align-items: center; gap: 8px;
     cursor: pointer; text-align: center;
@@ -317,19 +355,20 @@
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
   @media (max-width: 1200px) {
+    body, .shell { overflow-y: auto; height: auto; min-height: 100vh; }
     .stage {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       max-width: 800px; gap: 20px;
     }
     .center { grid-column: 1 / -1; order: -1; }
-    .widget { position: static; margin-top: 8px; }
+    .widget { margin-top: 8px; max-height: none; }
   }
   @media (max-width: 720px) {
-    .icon-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 8px; }
+    .icon-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 8px; }
     .squircle { width: 58px; height: 58px; border-radius: 16px; }
     .squircle svg { width: 34px; height: 34px; }
     .stage { grid-template-columns: 1fr; }
-    .mb-net-hide, .kbd, .dock-meta, .dock-sep { display: none; }
+    .mb-net-hide, .kbd, .dock-meta, .dock-sep, .pager-arrow { display: none; }
     .bot-wrap { padding: 7px 14px 7px 8px; }
     .bot-svg { width: 42px; height: 42px; }
     .bot-voice { font-size: 13.5px; }
@@ -376,7 +415,10 @@
       </label>
 
       <nav class="seg lg" id="caps" aria-label="Domains"></nav>
-      <section class="stream" id="stream" aria-live="polite"></section>
+      <section class="pager-wrap" aria-live="polite">
+        <div class="pager" id="stream"></div>
+        <div class="pager-nav" id="pager-nav"></div>
+      </section>
     </main>
 
     <aside class="widget lg" id="w-right" aria-label="Live Pulse"></aside>
@@ -474,7 +516,8 @@ const state = {
   theme: 'light',
   data: null,
   buckets: { daily: [], markets: [], library: [], home: [], systems: [], nodes: [] },
-  activeDomain: '',
+  pages: [],
+  pageIdx: 0,
   query: '',
   happy: false,
   whisperIdx: -1,
@@ -789,6 +832,17 @@ function renderRightWidget() {
   w.innerHTML = `<div class="w-head"><span class="w-head-l"><i class="led ok"></i>${esc(t.pulseTitle)}</span><span class="mono">${liveSvcs.length} LIVE</span></div>${liveHtml}${fallbackHtml}`;
 }
 
+function loadClicks() {
+  try { return JSON.parse(localStorage.getItem('atrium-clicks') || '{}') || {}; } catch { return {}; }
+}
+function recordClick(url) {
+  if (!url || url === '#') return;
+  const map = loadClicks();
+  const prev = map[url] || { n: 0, ts: 0 };
+  map[url] = { n: (Number(prev.n) || 0) + 1, ts: Date.now() };
+  try { localStorage.setItem('atrium-clicks', JSON.stringify(map)); } catch {}
+}
+
 function appTileHtml(it) {
   const tip = `${it.name}${it.sub ? ' · ' + it.sub : ''}`;
   if (it.kind === 'device') {
@@ -797,38 +851,97 @@ function appTileHtml(it) {
       <span class="app-label">${esc(it.name)}</span>
     </button>`;
   }
-  return `<a class="app" href="${esc(it.url)}" target="_blank" rel="noopener" title="${esc(tip)}">
+  return `<a class="app" href="${esc(it.url)}" data-track-url="${esc(it.url)}" target="_blank" rel="noopener" title="${esc(tip)}">
     <div class="squircle">${emblemFor(it)}<i class="app-pip ${it.up ? '' : 'off'}"></i></div>
     <span class="app-label">${esc(it.name)}</span>
   </a>`;
 }
 
+function buildPages() {
+  const t = T();
+  const perPage = (typeof window !== 'undefined' && window.innerWidth <= 720) ? 12 : 18;
+  const pages = [];
+  for (const b of BUILDINGS) {
+    const list = state.buckets[b.id] || [];
+    if (!list.length) continue;
+    const totalSub = Math.ceil(list.length / perPage);
+    for (let i = 0; i < totalSub; i++) {
+      pages.push({
+        domain: b.id,
+        color: b.color,
+        title: totalSub > 1 ? `${t.names[b.id]} · ${i + 1}/${totalSub}` : t.names[b.id],
+        total: list.length,
+        items: list.slice(i * perPage, (i + 1) * perPage),
+      });
+    }
+  }
+  return pages;
+}
+
+function updatePagerHighlight() {
+  const cur = state.pages[state.pageIdx];
+  const activeDom = cur ? cur.domain : '';
+  if ($('caps') && $('caps').querySelectorAll) {
+    $('caps').querySelectorAll('[data-cap]').forEach(btn => {
+      btn.classList.toggle('active', !state.query.trim() && btn.dataset.cap === activeDom);
+    });
+  }
+  if ($('pager-nav') && $('pager-nav').querySelectorAll) {
+    $('pager-nav').querySelectorAll('[data-page]').forEach(dot => {
+      dot.classList.toggle('active', Number(dot.dataset.page) === state.pageIdx);
+    });
+    const prev = $('pager-prev'), next = $('pager-next');
+    if (prev) prev.disabled = state.pageIdx <= 0;
+    if (next) next.disabled = state.pageIdx >= state.pages.length - 1;
+  }
+}
+
+function goToPage(idx, instant) {
+  const pager = $('stream');
+  const clamped = Math.max(0, Math.min(idx, Math.max(0, state.pages.length - 1)));
+  state.pageIdx = clamped;
+  if (pager && typeof pager.scrollTo === 'function') {
+    const w = pager.clientWidth || 740;
+    pager.scrollTo({ left: clamped * w, behavior: instant ? 'auto' : 'smooth' });
+  }
+  updatePagerHighlight();
+}
+
 function renderStream() {
   const stream = $('stream');
+  const nav = $('pager-nav');
   if (!stream) return;
   const t = T();
   const q = state.query.trim().toLowerCase();
   if (q) {
     const all = BUILDINGS.flatMap(b => state.buckets[b.id] || []);
     const hits = all.filter(it => `${it.name} ${it.sub} ${t.names[it.domain]}`.toLowerCase().includes(q));
-    stream.innerHTML = hits.length
-      ? `<div class="sec-group"><div class="sec-head"><span class="sec-title">“${esc(state.query.trim())}”</span><span class="sec-cnt mono">${hits.length}</span></div><div class="icon-grid">${hits.map(appTileHtml).join('')}</div></div>`
-      : `<div class="empty-box lg">${esc(t.empty)}</div>`;
+    stream.innerHTML = `<div class="page">${hits.length
+      ? `<div class="page-head"><span class="sec-title">“${esc(state.query.trim())}”</span><span class="sec-cnt mono">${hits.length}</span></div><div class="icon-grid">${hits.slice(0, 18).map(appTileHtml).join('')}</div>`
+      : `<div class="empty-box lg">${esc(t.empty)}</div>`}</div>`;
+    if (nav) nav.innerHTML = '';
     return;
   }
 
-  const domains = state.activeDomain ? BUILDINGS.filter(b => b.id === state.activeDomain) : BUILDINGS;
-  stream.innerHTML = domains.map(b => {
-    const list = state.buckets[b.id] || [];
-    if (!list.length) return '';
-    return `<div class="sec-group" id="sec-${b.id}">
-      <div class="sec-head">
-        <span class="sec-title"><i class="sec-dot" style="background:${b.color}"></i>${esc(t.names[b.id])}</span>
-        <span class="sec-cnt mono">${list.length}</span>
-      </div>
-      <div class="icon-grid">${list.map(appTileHtml).join('')}</div>
-    </div>`;
-  }).join('');
+  state.pages = buildPages();
+  if (state.pageIdx >= state.pages.length) state.pageIdx = 0;
+
+  stream.innerHTML = state.pages.map((pg, idx) => `<div class="page" id="sec-${pg.domain}-${idx}">
+    <div class="page-head">
+      <span class="sec-title"><i class="sec-dot" style="background:${pg.color}"></i>${esc(pg.title)}</span>
+      <span class="sec-cnt mono">${pg.total}</span>
+    </div>
+    <div class="icon-grid">${pg.items.map(appTileHtml).join('')}</div>
+  </div>`).join('');
+
+  if (nav) {
+    nav.innerHTML = state.pages.length > 1
+      ? `<button type="button" class="pager-arrow" id="pager-prev" data-step="-1" aria-label="Previous">‹</button>
+         <div class="pager-dots">${state.pages.map((pg, i) => `<button type="button" class="pdot${i === state.pageIdx ? ' active' : ''}" data-page="${i}" title="${esc(pg.title)}"></button>`).join('')}</div>
+         <button type="button" class="pager-arrow" id="pager-next" data-step="1" aria-label="Next">›</button>`
+      : '';
+  }
+  updatePagerHighlight();
 }
 
 function renderDock(totalEntries, totalDevices) {
@@ -836,20 +949,46 @@ function renderDock(totalEntries, totalDevices) {
   if (!dock) return;
   const t = T();
   const all = BUILDINGS.flatMap(b => state.buckets[b.id] || []);
-  const preferred = ['Tempo', 'Immich', 'Stock 日线复盘', 'Gitea', 'Jarvis'];
+  const clickable = [];
+  const byUrl = new Map();
+  for (const it of all) {
+    if (it.url && it.url !== '#' && it.kind !== 'device' && !byUrl.has(it.url)) {
+      byUrl.set(it.url, it);
+      clickable.push(it);
+    }
+  }
+
+  const clicks = loadClicks();
   const picks = [];
   const used = new Set();
-  preferred.forEach(name => {
-    const hit = all.find(x => x.name === name && x.url && !used.has(x.url));
-    if (hit) { used.add(hit.url); picks.push(hit); }
-  });
-  for (const it of all) {
+
+  // 1. Most frequently clicked services first (tie-break by most recent click), max 5
+  const ranked = clickable
+    .filter(it => clicks[it.url] && clicks[it.url].n > 0)
+    .sort((a, b) => (clicks[b.url].n - clicks[a.url].n) || (clicks[b.url].ts - clicks[a.url].ts));
+  for (const it of ranked) {
     if (picks.length >= 5) break;
-    if (it.url && it.kind !== 'device' && !used.has(it.url)) { used.add(it.url); picks.push(it); }
+    used.add(it.url);
+    picks.push(it);
   }
-  dock.innerHTML = picks.map(it =>
-    `<a class="dock-item" href="${esc(it.url)}" target="_blank" rel="noopener" title="${esc(it.name)}">${emblemFor(it)}</a>`
-  ).join('') + `<div class="dock-sep"></div><span class="dock-meta mono">${esc(t.dockMeta(totalEntries, totalDevices))}</span>`;
+
+  // 2. Backfill remaining slots up to 5 with sensible defaults until click history builds up
+  const defaults = ['Tempo', 'Immich', 'Stock 日线复盘', 'Gitea', 'Jarvis'];
+  for (const name of defaults) {
+    if (picks.length >= 5) break;
+    const hit = clickable.find(x => x.name === name && !used.has(x.url));
+    if (hit) { used.add(hit.url); picks.push(hit); }
+  }
+  for (const it of clickable) {
+    if (picks.length >= 5) break;
+    if (!used.has(it.url)) { used.add(it.url); picks.push(it); }
+  }
+
+  dock.innerHTML = picks.map(it => {
+    const cnt = clicks[it.url] ? clicks[it.url].n : 0;
+    const tip = cnt > 0 ? `${it.name} (${cnt})` : it.name;
+    return `<a class="dock-item" href="${esc(it.url)}" data-track-url="${esc(it.url)}" target="_blank" rel="noopener" title="${esc(tip)}">${emblemFor(it)}</a>`;
+  }).join('') + `<div class="dock-sep"></div><span class="dock-meta mono">${esc(t.dockMeta(totalEntries, totalDevices))}</span>`;
 }
 
 function renderUI() {
@@ -885,9 +1024,10 @@ function renderUI() {
   }
 
   if ($('caps')) {
-    const pills = [{ id: '', name: t.all, cnt: totalEntries + devs.length }, ...BUILDINGS.map(b => ({ id: b.id, name: t.names[b.id], cnt: (state.buckets[b.id] || []).length }))];
+    const curDom = (state.pages[state.pageIdx] && state.pages[state.pageIdx].domain) || 'daily';
+    const pills = BUILDINGS.map(b => ({ id: b.id, name: t.names[b.id], cnt: (state.buckets[b.id] || []).length })).filter(p => p.cnt > 0);
     $('caps').innerHTML = pills.map(p =>
-      `<button type="button" class="seg-btn${!state.query.trim() && state.activeDomain === p.id ? ' active' : ''}" data-cap="${p.id}"><span>${esc(p.name)}</span><span class="n mono">${p.cnt}</span></button>`
+      `<button type="button" class="seg-btn${!state.query.trim() && curDom === p.id ? ' active' : ''}" data-cap="${p.id}"><span>${esc(p.name)}</span><span class="n mono">${p.cnt}</span></button>`
     ).join('');
   }
 
@@ -902,17 +1042,34 @@ function bindEvents() {
     const cap = e.target.closest && e.target.closest('[data-cap]');
     if (cap) {
       const id = cap.dataset.cap;
-      state.query = '';
-      if ($('q')) $('q').value = '';
-      state.activeDomain = id;
+      if (state.query.trim()) { state.query = ''; if ($('q')) $('q').value = ''; renderUI(); }
+      const targetIdx = state.pages.findIndex(p => p.domain === id);
+      if (targetIdx >= 0) goToPage(targetIdx);
       if (initAmbientBg.triggerPulse) initAmbientBg.triggerPulse(e.clientX, e.clientY);
-      renderUI();
+      return;
+    }
+    const pageDot = e.target.closest && e.target.closest('[data-page]');
+    if (pageDot) {
+      goToPage(Number(pageDot.dataset.page));
+      return;
+    }
+    const stepBtn = e.target.closest && e.target.closest('[data-step]');
+    if (stepBtn) {
+      goToPage(state.pageIdx + Number(stepBtn.dataset.step));
       return;
     }
     const delMemo = e.target.closest && e.target.closest('[data-del-memo]');
     if (delMemo && delMemo.dataset.delMemo) {
       deleteMemo(delMemo.dataset.delMemo);
       renderLeftWidget();
+      return;
+    }
+    const tracked = e.target.closest && e.target.closest('[data-track-url]');
+    if (tracked && tracked.dataset.trackUrl) {
+      recordClick(tracked.dataset.trackUrl);
+      const devs = (state.data && state.data.devices) || [];
+      const totalEntries = BUILDINGS.filter(b => b.id !== 'nodes').reduce((n, b) => n + (state.buckets[b.id] || []).length, 0);
+      renderDock(totalEntries, devs.length);
       return;
     }
     const copy = e.target.closest && e.target.closest('[data-copy]');
@@ -950,6 +1107,8 @@ function bindEvents() {
       const all = BUILDINGS.flatMap(b => state.buckets[b.id] || []);
       const hits = forceMemo ? [] : all.filter(it => `${it.name} ${it.sub} ${t.names[it.domain]}`.toLowerCase().includes(q));
       if (hits.length && hits[0].url && hits[0].kind !== 'device') {
+        recordClick(hits[0].url);
+        renderUI();
         window.open(hits[0].url, '_blank', 'noopener');
         return;
       }
@@ -982,9 +1141,41 @@ function bindEvents() {
     renderBot();
   });
 
+  if ($('stream')) {
+    let scrollTimer = null;
+    $('stream').addEventListener('scroll', () => {
+      if (state.query.trim()) return;
+      clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(() => {
+        const w = $('stream').clientWidth || 1;
+        const idx = Math.round($('stream').scrollLeft / w);
+        if (idx !== state.pageIdx && idx >= 0 && idx < state.pages.length) {
+          state.pageIdx = idx;
+          updatePagerHighlight();
+        }
+      }, 45);
+    }, { passive: true });
+
+    let wheelLock = 0;
+    $('stream').addEventListener('wheel', e => {
+      if (state.query.trim()) return;
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && Math.abs(e.deltaY) > 12) {
+        e.preventDefault();
+        const now = Date.now();
+        if (now - wheelLock < 280) return;
+        wheelLock = now;
+        goToPage(state.pageIdx + (e.deltaY > 0 ? 1 : -1));
+      }
+    }, { passive: false });
+  }
+
   document.addEventListener('keydown', e => {
     if (e.key === '/' && document.activeElement !== $('q')) { e.preventDefault(); if ($('q')) $('q').focus(); }
-    if (e.key === 'Escape') { state.query = ''; state.activeDomain = ''; if ($('q')) { $('q').value = ''; $('q').blur(); } renderUI(); }
+    if (e.key === 'Escape') { state.query = ''; if ($('q')) { $('q').value = ''; $('q').blur(); } renderUI(); }
+    if (document.activeElement !== $('q') && !state.query.trim()) {
+      if (e.key === 'ArrowRight') { e.preventDefault(); goToPage(state.pageIdx + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); goToPage(state.pageIdx - 1); }
+    }
   });
 }
 

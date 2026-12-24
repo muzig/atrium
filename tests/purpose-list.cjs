@@ -21,11 +21,15 @@ function el(id) {
   return elements.get(id);
 }
 
+const store = new Map();
 const ctx = vm.createContext({
   URL, URLSearchParams, console, Date, Math,
   location: new URL('https://atrium.example/?lang=zh'),
   navigator: { language: 'zh-CN' },
-  localStorage: { getItem() { return null; }, setItem() {} },
+  localStorage: {
+    getItem(k) { return store.has(k) ? store.get(k) : null; },
+    setItem(k, v) { store.set(k, String(v)); },
+  },
   window: { innerWidth: 1280, innerHeight: 860, addEventListener() {} },
   document: {
     title: '', documentElement: { dataset: {} },
@@ -48,12 +52,19 @@ assert.equal(buckets.nodes.length, ctx.demo.devices.length, 'all Tailnet devices
 
 vm.runInContext('state.data = demo; state.buckets = buildBuckets(demo); initLang(demo.lang); renderUI();', ctx);
 assert(el('bot-svg').innerHTML.includes('pkG'), 'Pocket Bot renders');
-assert(el('caps').innerHTML.includes('市场'), 'domain bar renders');
-assert(el('stream').innerHTML.includes('sec-daily'), 'all domains scrollable stream renders');
+assert(el('caps').innerHTML.includes('工程'), 'domain bar renders');
+assert(el('stream').innerHTML.includes('sec-daily-0'), 'horizontal swipe pages render');
+assert(el('pager-nav').innerHTML.includes('data-page="0"'), 'page indicator dots render');
 assert(el('dock').innerHTML.includes('dock-item'), 'floating bottom dock renders');
 
 vm.runInContext('state.query = "gitea"; renderUI();', ctx);
 assert(el('stream').innerHTML.includes('Gitea'), 'global search finds matching service');
+
+// Auto-frequency Dock ranking (max 5 items)
+vm.runInContext('state.query = ""; const g = state.buckets.systems.find(x => x.name === "Gitea"); recordClick(g.url); recordClick(g.url); renderUI();', ctx);
+const dockMatches = el('dock').innerHTML.match(/class="dock-item"/g) || [];
+assert.equal(dockMatches.length, 5, 'dock holds at most 5 items');
+assert(el('dock').innerHTML.indexOf('Gitea (2)') !== -1, 'most-clicked service promotes into dock with count');
 
 // PWA assets check
 const manifestPath = path.join(root, 'public/manifest.webmanifest');
