@@ -53,7 +53,7 @@ assert.equal(buckets.nodes.length, ctx.demo.devices.length, 'all Tailnet devices
 vm.runInContext('state.data = demo; state.buckets = buildBuckets(demo); initLang(demo.lang); renderUI();', ctx);
 assert(el('bot-svg').innerHTML.includes('pkG'), 'Pocket Bot renders');
 assert(el('caps').innerHTML.includes('工程'), 'domain bar renders');
-assert(el('stream').innerHTML.includes('sec-daily-0'), 'horizontal swipe pages render');
+assert(el('stream').innerHTML.includes('sec-all-0'), 'horizontal swipe pages render');
 assert(el('pager-nav').innerHTML.includes('data-page="0"'), 'page indicator dots render');
 assert(el('dock').innerHTML.includes('dock-item'), 'floating bottom dock renders');
 

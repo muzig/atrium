@@ -76,8 +76,8 @@
 
   .shell {
     position: relative; z-index: 1;
-    height: 100vh; height: 100dvh; max-width: min(1720px, 94vw); margin: 0 auto;
-    padding: max(20px, env(safe-area-inset-top)) clamp(18px, 2.8vw, 44px) max(84px, calc(env(safe-area-inset-bottom) + 74px));
+    height: 100vh; height: 100dvh; max-width: min(1920px, 92vw); margin: 0 auto;
+    padding: max(22px, env(safe-area-inset-top)) clamp(20px, 2.8vw, 48px) max(88px, calc(env(safe-area-inset-bottom) + 78px));
     display: flex; flex-direction: column;
     overflow: hidden;
   }
@@ -101,20 +101,20 @@
   }
   .mb-btn:hover { background: var(--glass); color: var(--fg); }
 
-  /* ── Main 3-Column Fixed Spatial Stage ── */
+  /* ── Main 3-Column Fixed Spatial Stage (vertically centered in viewport) ── */
   .stage {
     flex: 1; min-height: 0;
-    margin: clamp(18px, 3.6vh, 42px) auto 0; width: 100%;
+    margin: auto 0; width: 100%;
     display: grid;
-    grid-template-columns: clamp(256px, 19vw, 316px) minmax(0, 1fr) clamp(256px, 19vw, 316px);
-    gap: clamp(28px, 3.6vw, 60px); align-items: start;
+    grid-template-columns: clamp(276px, 18.5vw, 356px) minmax(0, 1fr) clamp(276px, 18.5vw, 356px);
+    gap: clamp(28px, 3.4vw, 64px); align-items: center;
   }
 
   /* Left & Right Ultra-Clear Liquid Glass Widgets */
   .widget {
-    margin-top: 26px; border-radius: 26px; padding: 20px 22px;
+    border-radius: 26px; padding: clamp(20px, 1.5vw, 26px) clamp(22px, 1.6vw, 28px);
     display: flex; flex-direction: column;
-    max-height: calc(100vh - 170px); overflow-y: auto; overscroll-behavior: contain;
+    max-height: calc(100vh - 180px); overflow-y: auto; overscroll-behavior: contain;
     transition: background .2s ease, transform .28s cubic-bezier(.22,1,.36,1);
   }
   .widget:hover { background: var(--glass-strong); }
@@ -154,6 +154,18 @@
   html[data-theme="dark"] .tel-chip { background: rgba(255,255,255,.05); }
   .tel-chip b { display: block; font-size: 14px; font-weight: 600; color: var(--fg); }
   .tel-chip span { font-size: 10px; color: var(--muted); }
+  .node-mini-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+  .node-mini {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 7px 10px; border-radius: 11px; width: 100%; text-align: left;
+    background: rgba(255,255,255,.26); border: 1px solid var(--glass-edge-dim);
+    font-size: 12px; color: var(--fg); transition: background .15s;
+  }
+  html[data-theme="dark"] .node-mini { background: rgba(255,255,255,.05); }
+  .node-mini:hover { background: var(--glass-strong); }
+  .node-mini-l { display: inline-flex; align-items: center; gap: 7px; min-width: 0; }
+  .node-mini-l span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
+  .node-mini-ip { font-size: 10.5px; color: var(--muted); flex: none; }
 
   /* ── Center Column: Pocket Bot Pill + Spotlight + Quick Jump + Full Scrollable Icon Stream ── */
   .center { min-width: 0; display: flex; flex-direction: column; align-items: center; text-align: center; }
@@ -213,9 +225,9 @@
   }
   .seg-btn .n { font-size: 10px; opacity: .55; }
 
-  /* ── Horizontal Swipeable Home-Screen Pager (iPhone / iPad style) ── */
+  /* ── Horizontal Swipeable Home-Screen Pager (full Launchpad pages) ── */
   .pager-wrap {
-    margin-top: 22px; width: 100%; max-width: 740px; position: relative;
+    margin-top: 22px; width: 100%; max-width: clamp(740px, 50vw, 1000px); position: relative;
     display: flex; flex-direction: column; align-items: center;
   }
   .pager {
@@ -231,19 +243,19 @@
   }
   .page-head {
     display: flex; align-items: center; justify-content: space-between;
-    padding: 0 6px 10px; margin-bottom: 14px;
+    padding: 0 6px 10px; margin-bottom: 16px;
     border-bottom: 1px solid var(--hair);
   }
   .sec-title {
     display: inline-flex; align-items: center; gap: 8px;
-    font-size: 12.5px; font-weight: 600; letter-spacing: .04em; color: var(--fg);
+    font-size: 13px; font-weight: 600; letter-spacing: .04em; color: var(--fg);
   }
   .sec-dot { width: 7px; height: 7px; border-radius: 50%; }
   .sec-cnt { font-size: 11px; color: var(--muted); }
 
   .icon-grid {
     display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 20px 10px;
+    gap: clamp(20px, 2.2vh, 28px) clamp(10px, 1.1vw, 18px);
   }
   .pager-nav {
     margin-top: 14px; display: inline-flex; align-items: center; gap: 10px;
@@ -280,7 +292,8 @@
   .app:active { transform: translateY(-2px) scale(.98); }
 
   .squircle {
-    width: 66px; height: 66px; border-radius: 19px; position: relative;
+    width: clamp(66px, 4.3vw, 82px); height: clamp(66px, 4.3vw, 82px);
+    border-radius: clamp(19px, 1.25vw, 24px); position: relative;
     background: linear-gradient(155deg, rgba(255,255,255,.88) 0%, rgba(255,255,255,.52) 55%, rgba(242,245,255,.68) 100%);
     backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%);
     border: 1px solid rgba(255,255,255,.92);
@@ -300,7 +313,7 @@
     background: linear-gradient(135deg, rgba(255,255,255,.50) 0%, transparent 46%);
     pointer-events: none;
   }
-  .squircle svg { width: 40px; height: 40px; position: relative; z-index: 1; }
+  .squircle svg { width: clamp(40px, 2.6vw, 48px); height: clamp(40px, 2.6vw, 48px); position: relative; z-index: 1; }
   .app-pip {
     position: absolute; right: 7px; top: 7px; width: 6px; height: 6px; border-radius: 50%; z-index: 2;
     background: #22C55E; box-shadow: 0 0 0 2px rgba(255,255,255,.85);
@@ -308,7 +321,7 @@
   html[data-theme="dark"] .app-pip { box-shadow: 0 0 0 2px rgba(20,24,36,.9); }
   .app-pip.off { background: #94A3B8; }
   .app-label {
-    max-width: 96px; font-size: 11.5px; font-weight: 500; color: var(--fg);
+    max-width: clamp(92px, 6.2vw, 118px); font-size: clamp(11.5px, 0.78vw, 13px); font-weight: 500; color: var(--fg);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     text-shadow: 0 1px 10px rgba(255,255,255,.65);
   }
@@ -824,12 +837,15 @@ function renderRightWidget() {
     </a></div>`;
   }).join('');
 
-  const fallbackHtml = !liveSvcs.length ? `<div class="w-sec">
-    <div class="w-kicker mono">${esc(t.boardTags.health)}</div>
-    <div class="w-body">${esc(onlineDevs.map(d => d.name).join(' · ') || '—')}</div>
+  const nodesHtml = onlineDevs.length ? `<div class="w-sec">
+    <div class="w-kicker mono">${esc(t.names.nodes)} · ${onlineDevs.length}/${devs.length}</div>
+    <div class="node-mini-list">${onlineDevs.slice(0, 4).map(d => `<button type="button" class="node-mini" data-copy="${esc(d.ip || d.dns)}" title="${esc(d.ip || d.dns)}">
+      <span class="node-mini-l"><i class="dot"></i><span>${esc(d.name)}</span></span>
+      <span class="node-mini-ip mono">${esc(d.ip || '')}</span>
+    </button>`).join('')}</div>
   </div>` : '';
 
-  w.innerHTML = `<div class="w-head"><span class="w-head-l"><i class="led ok"></i>${esc(t.pulseTitle)}</span><span class="mono">${liveSvcs.length} LIVE</span></div>${liveHtml}${fallbackHtml}`;
+  w.innerHTML = `<div class="w-head"><span class="w-head-l"><i class="led ok"></i>${esc(t.pulseTitle)}</span><span class="mono">${liveSvcs.length} LIVE</span></div>${liveHtml}${nodesHtml}`;
 }
 
 function loadClicks() {
@@ -859,12 +875,15 @@ function appTileHtml(it) {
 
 function buildPages() {
   const t = T();
-  const perPage = (typeof window !== 'undefined' && window.innerWidth <= 720) ? 12 : 18;
-  const pages = [];
-  for (const b of BUILDINGS) {
+  const isMobile = typeof window !== 'undefined' && window.innerWidth <= 720;
+  const isTall = typeof window !== 'undefined' && window.innerHeight >= 960;
+  const perPage = isMobile ? 12 : (isTall ? 24 : 18);
+
+  if (state.filterDomain) {
+    const b = BUILDINGS.find(x => x.id === state.filterDomain) || BUILDINGS[0];
     const list = state.buckets[b.id] || [];
-    if (!list.length) continue;
-    const totalSub = Math.ceil(list.length / perPage);
+    const totalSub = Math.max(1, Math.ceil(list.length / perPage));
+    const pages = [];
     for (let i = 0; i < totalSub; i++) {
       pages.push({
         domain: b.id,
@@ -874,13 +893,38 @@ function buildPages() {
         items: list.slice(i * perPage, (i + 1) * perPage),
       });
     }
+    return pages;
+  }
+
+  // Default "All" mode: pack services into full Launchpad pages (24 on tall monitors, 18 on standard), plus Nodes page(s)
+  const serviceAll = BUILDINGS.filter(b => b.id !== 'nodes').flatMap(b => state.buckets[b.id] || []);
+  const nodeAll = state.buckets.nodes || [];
+  const pages = [];
+  const svcPages = Math.ceil(serviceAll.length / perPage);
+  for (let i = 0; i < svcPages; i++) {
+    pages.push({
+      domain: 'all',
+      color: '#6366F1',
+      title: svcPages > 1 ? `${t.all} · ${i + 1}/${svcPages}` : t.all,
+      total: serviceAll.length,
+      items: serviceAll.slice(i * perPage, (i + 1) * perPage),
+    });
+  }
+  const nodePages = Math.ceil(nodeAll.length / perPage);
+  for (let i = 0; i < nodePages; i++) {
+    pages.push({
+      domain: 'nodes',
+      color: '#64748B',
+      title: nodePages > 1 ? `${t.names.nodes} · ${i + 1}/${nodePages}` : t.names.nodes,
+      total: nodeAll.length,
+      items: nodeAll.slice(i * perPage, (i + 1) * perPage),
+    });
   }
   return pages;
 }
 
 function updatePagerHighlight() {
-  const cur = state.pages[state.pageIdx];
-  const activeDom = cur ? cur.domain : '';
+  const activeDom = state.filterDomain || '';
   if ($('caps') && $('caps').querySelectorAll) {
     $('caps').querySelectorAll('[data-cap]').forEach(btn => {
       btn.classList.toggle('active', !state.query.trim() && btn.dataset.cap === activeDom);
@@ -1024,10 +1068,13 @@ function renderUI() {
   }
 
   if ($('caps')) {
-    const curDom = (state.pages[state.pageIdx] && state.pages[state.pageIdx].domain) || 'daily';
-    const pills = BUILDINGS.map(b => ({ id: b.id, name: t.names[b.id], cnt: (state.buckets[b.id] || []).length })).filter(p => p.cnt > 0);
+    const pills = [
+      { id: '', name: t.all, cnt: totalEntries + devs.length },
+      ...BUILDINGS.map(b => ({ id: b.id, name: t.names[b.id], cnt: (state.buckets[b.id] || []).length })).filter(p => p.cnt > 0),
+    ];
+    const activeDom = state.filterDomain || '';
     $('caps').innerHTML = pills.map(p =>
-      `<button type="button" class="seg-btn${!state.query.trim() && curDom === p.id ? ' active' : ''}" data-cap="${p.id}"><span>${esc(p.name)}</span><span class="n mono">${p.cnt}</span></button>`
+      `<button type="button" class="seg-btn${!state.query.trim() && activeDom === p.id ? ' active' : ''}" data-cap="${p.id}"><span>${esc(p.name)}</span><span class="n mono">${p.cnt}</span></button>`
     ).join('');
   }
 
@@ -1041,10 +1088,12 @@ function bindEvents() {
   document.addEventListener('click', e => {
     const cap = e.target.closest && e.target.closest('[data-cap]');
     if (cap) {
-      const id = cap.dataset.cap;
-      if (state.query.trim()) { state.query = ''; if ($('q')) $('q').value = ''; renderUI(); }
-      const targetIdx = state.pages.findIndex(p => p.domain === id);
-      if (targetIdx >= 0) goToPage(targetIdx);
+      state.query = '';
+      if ($('q')) $('q').value = '';
+      state.filterDomain = cap.dataset.cap || '';
+      state.pageIdx = 0;
+      renderUI();
+      goToPage(0, true);
       if (initAmbientBg.triggerPulse) initAmbientBg.triggerPulse(e.clientX, e.clientY);
       return;
     }
